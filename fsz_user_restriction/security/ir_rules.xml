@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        FSZ User Restriction - Dynamic IR Rules
+        ========================================
+        These rules enforce company-level restrictions for models belonging
+        to restricted modules. The domain uses env.user to dynamically
+        resolve the restriction config per user.
+
+        The actual restriction enforcement is handled by the
+        fsz.restriction.engine model at runtime via the _apply_fsz_ir_rules
+        mechanism on ir.rule.
+    -->
+
+    <!-- Global rule: applied to all users, but only enforced when a restriction is active -->
+    <!-- This is a placeholder rule. The dynamic enforcement is done via
+         the ir.rule _compute_domain override in the restriction engine.
+         Actual per-model rules are generated dynamically when profiles/overrides are saved. -->
+
+</odoo>

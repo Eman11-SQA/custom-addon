@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==================== FORM VIEW ==================== -->
+    <record id="view_fsz_restriction_audit_log_form" model="ir.ui.view">
+        <field name="name">fsz.restriction.audit.log.form</field>
+        <field name="model">fsz.restriction.audit.log</field>
+        <field name="arch" type="xml">
+            <form string="Audit Log Entry" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="timestamp"/>
+                            <field name="admin_user_id"/>
+                            <field name="target_user_id"/>
+                        </group>
+                        <group>
+                            <field name="action"/>
+                            <field name="level"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Previous State" name="old_value">
+                            <field name="old_value" readonly="1"/>
+                        </page>
+                        <page string="New State" name="new_value">
+                            <field name="new_value" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==================== LIST VIEW ==================== -->
+    <record id="view_fsz_restriction_audit_log_list" model="ir.ui.view">
+        <field name="name">fsz.restriction.audit.log.list</field>
+        <field name="model">fsz.restriction.audit.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="timestamp desc">
+                <field name="timestamp"/>
+                <field name="admin_user_id"/>
+                <field name="target_user_id"/>
+                <field name="action" decoration-success="action == 'create'"
+                       decoration-warning="action == 'write'"
+                       decoration-danger="action == 'unlink'"/>
+                <field name="level"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==================== SEARCH VIEW ==================== -->
+    <record id="view_fsz_restriction_audit_log_search" model="ir.ui.view">
+        <field name="name">fsz.restriction.audit.log.search</field>
+        <field name="model">fsz.restriction.audit.log</field>
+        <field name="arch" type="xml">
+            <search string="Audit Log">
+                <field name="admin_user_id"/>
+                <field name="target_user_id"/>
+                <field name="description"/>
+                <filter name="today" string="Today"
+                        domain="[('timestamp', '>=', (context_today()).strftime('%%Y-%%m-%%d'))]"/>
+                <filter name="last_7_days" string="Last 7 Days"
+                        domain="[('timestamp', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%%Y-%%m-%%d'))]"/>
+                <separator/>
+                <filter name="level_profile" string="Profile Changes"
+                        domain="[('level', '=', 'profile')]"/>
+                <filter name="level_override" string="Override Changes"
+                        domain="[('level', '=', 'override')]"/>
+                <filter name="level_company" string="Company Changes"
+                        domain="[('level', '=', 'company')]"/>
+                <filter name="level_module" string="Module Changes"
+                        domain="[('level', '=', 'module')]"/>
+                <filter name="level_menu" string="Menu Changes"
+                        domain="[('level', '=', 'menu')]"/>
+                <separator/>
+                <filter name="action_create" string="Created"
+                        domain="[('action', '=', 'create')]"/>
+                <filter name="action_write" string="Modified"
+                        domain="[('action', '=', 'write')]"/>
+                <filter name="action_unlink" string="Deleted"
+                        domain="[('action', '=', 'unlink')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_admin" string="Changed By"
+                            context="{'group_by': 'admin_user_id'}"/>
+                    <filter name="group_target" string="Target User"
+                            context="{'group_by': 'target_user_id'}"/>
+                    <filter name="group_level" string="Level"
+                            context="{'group_by': 'level'}"/>
+                    <filter name="group_action" string="Action"
+                            context="{'group_by': 'action'}"/>
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'timestamp:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== ACTION ==================== -->
+    <record id="action_fsz_restriction_audit_log" model="ir.actions.act_window">
+        <field name="name">Audit Log</field>
+        <field name="res_model">fsz.restriction.audit.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fsz_restriction_audit_log_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No audit log entries yet.
+            </p>
+            <p>
+                All changes to restriction profiles, overrides, and user assignments
+                are automatically logged here for compliance and auditing purposes.
+            </p>
+        </field>
+    </record>
+
+</odoo>

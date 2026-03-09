@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Set main Contacts action to open in Kanban by default (no record ref= to avoid RelaxNG error) -->
+        <function model="ir.actions.act_window" name="write">
+            <value eval="[ref('contacts.action_contacts')]"/>
+            <value eval="{'view_mode': 'kanban,list,form,activity'}"/>
+        </function>
+    </data>
+</odoo>

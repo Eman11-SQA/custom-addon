@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         MODULE CATEGORY
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="module_category_guarantee_deposit" model="ir.module.category">
+        <field name="name">Guarantee Deposit</field>
+        <field name="description">Access rights for the Guarantee Deposit Management module</field>
+        <field name="sequence">55</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         PRIVILEGE (Odoo 19 group container)
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="res_groups_privilege_guarantee" model="res.groups.privilege">
+        <field name="name">Guarantee Deposit Management</field>
+        <field name="category_id" ref="module_category_guarantee_deposit"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SECURITY GROUPS  (hierarchical — each implies the one below)
+    ══════════════════════════════════════════════════════════════════ -->
+
+    <!-- 1. Credit User — view-only access to guarantee dashboard -->
+    <record id="group_guarantee_user" model="res.groups">
+        <field name="name">Guarantee: User</field>
+        <field name="comment">Read-only access to guarantee dashboard and partner guarantee info.</field>
+        <field name="privilege_id" ref="res_groups_privilege_guarantee"/>
+    </record>
+
+    <!-- 2. Collections Officer — manage installments, send reminders -->
+    <record id="group_guarantee_collections" model="res.groups">
+        <field name="name">Guarantee: Collections Officer</field>
+        <field name="comment">Manage installments, view requests, send reminders.</field>
+        <field name="privilege_id" ref="res_groups_privilege_guarantee"/>
+        <field name="implied_ids" eval="[(4, ref('group_guarantee_user'))]"/>
+    </record>
+
+    <!-- 3. Accountant — record payments, generate invoices, process releases -->
+    <record id="group_guarantee_accountant" model="res.groups">
+        <field name="name">Guarantee: Accountant</field>
+        <field name="comment">Record guarantee payments, generate invoices, initiate releases.</field>
+        <field name="privilege_id" ref="res_groups_privilege_guarantee"/>
+        <field name="implied_ids" eval="[(4, ref('group_guarantee_collections'))]"/>
+    </record>
+
+    <!-- 4. Credit Manager — full access: apply, release, approve, override, restore locks -->
+    <record id="group_guarantee_credit_manager" model="res.groups">
+        <field name="name">Guarantee: Credit Manager</field>
+        <field name="comment">Full access: apply guarantee, release, approve limits, override credit, restore locks.</field>
+        <field name="privilege_id" ref="res_groups_privilege_guarantee"/>
+        <field name="implied_ids" eval="[(4, ref('group_guarantee_accountant')), (4, ref('credit_management.group_override_credit_limit'))]"/>
+    </record>
+
+    <!-- 5. CFO — approve high-value limit increases -->
+    <record id="group_guarantee_cfo" model="res.groups">
+        <field name="name">Guarantee: CFO</field>
+        <field name="comment">Approve high-value limit increases that require CFO sign-off.</field>
+        <field name="privilege_id" ref="res_groups_privilege_guarantee"/>
+        <field name="implied_ids" eval="[(4, ref('group_guarantee_credit_manager'))]"/>
+    </record>
+
+</odoo>

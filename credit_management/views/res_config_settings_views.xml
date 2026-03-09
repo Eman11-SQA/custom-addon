@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Settings View - Add Credit Management settings -->
+    <record id="res_config_settings_view_form_credit_management" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.credit.management</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Add Credit Management section under Sales settings -->
+            <xpath expr="//app[@name='sale_management']//block[@name='quotation_order_setting_container']" position="after">
+                <block title="Credit Management" name="credit_management_settings">
+                    <setting
+                        string="Add Prepayment Test"
+                        help="Tests credit limit even if the credit limit equals 0">
+                        <field name="add_prepayment_test"/>
+                    </setting>
+                    <setting
+                        string="Allow DO Check Availability"
+                        help="Allows delivery order check availability even if Hold Delivery Till or Credit Hold is selected">
+                        <field name="allow_do_check_availability"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Settings View - Add Overdue Days under Accounting -->
+    <record id="res_config_settings_view_form_credit_overdue" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.credit.overdue</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']//block[@id='pay_invoice_online_setting_container']" position="inside">
+                <setting
+                    string="Credit Overdue Days"
+                    help="Number of days after invoice due date to mark as overdue">
+                    <field name="credit_overdue_days"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

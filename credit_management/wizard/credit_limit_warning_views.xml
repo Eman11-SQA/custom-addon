@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Credit Limit Warning Wizard Form View -->
+    <record id="view_credit_limit_warning_form" model="ir.ui.view">
+        <field name="name">credit.limit.warning.form</field>
+        <field name="model">credit.limit.warning</field>
+        <field name="arch" type="xml">
+            <form string="Credit Limit Warning">
+                <div class="alert alert-warning" role="alert">
+                    <strong>
+                        <i class="fa fa-exclamation-triangle"/> Credit Limit Warning
+                    </strong>
+                </div>
+                <group>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="credit_limit"/>
+                        <field name="total_credit_used"/>
+                    </group>
+                    <group>
+                        <field name="sale_order_id" readonly="1"/>
+                        <field name="order_amount"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <separator/>
+                <group>
+                    <field name="warning_message" widget="text" readonly="1"
+                           class="text-danger fw-bold"/>
+                </group>
+                <footer>
+                    <button name="action_override_and_confirm"
+                            string="Override &amp; Confirm"
+                            type="object"
+                            class="btn-primary"
+                            groups="credit_management.group_override_credit_limit"
+                            icon="fa-check"/>
+                    <button name="action_cancel"
+                            string="Cancel"
+                            type="object"
+                            class="btn-secondary"
+                            icon="fa-times"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

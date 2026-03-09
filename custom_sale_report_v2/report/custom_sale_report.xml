@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_custom_saleorder_v2">
+        <t t-call="web.external_layout">
+
+            <!-- Custom CSS -->
+            <link rel="stylesheet" type="text/css"
+                  href="/custom_sale_report_v2/static/src/css/sale_order_report.css"/>
+
+            <main>
+                <t t-foreach="docs" t-as="doc">
+
+                    <div class="page">
+
+                        <!-- TITLE -->
+                        <div class="title-box">
+                            Custom Sale Order v2
+                        </div>
+
+                        <!-- CUSTOMER / ORDER INFO -->
+                     <table class="info-table">
+                           <tr>
+                               <td>
+                                  <strong>Customer:</strong>
+                                  <t t-esc="doc.partner_id.name"/>
+                              </td>
+                           </tr>
+                         <tr>
+                            <td class="text-left">
+                                <strong>Order No:</strong>
+                               <t t-esc="doc.name"/>
+                           </td>
+                         </tr>
+                    </table>
+
+                       
+
+                        <!-- COUNTER -->
+                        <t t-set="counter" t-value="0"/>
+
+                        <!-- ORDER LINES TABLE -->
+                        <table class="main-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Product</th>
+                                    <th>Description</th>
+                                    <th class="center">Qty</th>
+                                    <th class="center">Unit Price</th>
+                                    <th class="center">Subtotal</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <t t-foreach="doc.order_line" t-as="line">
+                                    <t t-set="counter" t-value="counter + 1"/>
+                                    <tr>
+                                        <td class="center">
+                                            <t t-esc="counter"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="line.product_id.name"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="line.name"/>
+                                        </td>
+                                        <td class="center">
+                                            <t t-esc="line.product_uom_qty"/>
+                                        </td>
+                                        <td class="center">
+                                            <span t-field="line.price_unit"
+                                                  t-options='{"widget":"monetary","display_currency":doc.currency_id}'/>
+                                        </td>
+                                        <td class="center">
+                                            <span t-field="line.price_subtotal"
+                                                  t-options='{"widget":"monetary","display_currency":doc.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+
+                            <tfoot>
+                                <tr>
+                                    <td colspan="5" class="text-right total-label">
+                                        TOTAL
+                                    </td>
+                                    <td class="center total-amount">
+                                        <span t-field="doc.amount_total"
+                                              t-options='{"widget":"monetary","display_currency":doc.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- FOOTER NOTE -->
+                        <div class="footer-note">
+                            This is a system generated document.
+                        </div>
+
+                    </div>
+
+                </t>
+            </main>
+
+        </t>
+    </template>
+
+</odoo>

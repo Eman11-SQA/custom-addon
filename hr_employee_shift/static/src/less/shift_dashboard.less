@@ -1,0 +1,49 @@
+// shift_dashboard.less - Custom LESS styles for shift dashboard
+
+@dashboard-bg-color: white;
+
+// Kanban dashboard specific styling
+.o_kanban_view.o_kanban_dashboard.o_shift_kanban {
+    background-color: @dashboard-bg-color;
+    margin: 0 20px;
+    padding: 10px;
+
+    .oe_kanban_content {
+        padding-top: 50px !important;
+        background-color: transparent;
+        border: none;
+        box-shadow: none;
+    }
+
+    .oe_kanban_card {
+        margin: 10px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transition: transform 0.2s;
+
+        &:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+    }
+}
+
+// Reusable shift styling class
+.style_shift {
+    color: black !important;
+    font-size: 15px;
+    text-align: center;
+    padding: 10px 3px 2px 3px;
+    font-weight: 500;
+    line-height: 1.4;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+// Optional: Make shift cards look nicer
+.o_kanban_global_click .oe_kanban_content {
+    .style_shift {
+        margin: 0 -10px 10px -10px;
+    }
+}

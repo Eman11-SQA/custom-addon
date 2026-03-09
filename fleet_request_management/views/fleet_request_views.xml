@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="fleet_request_list_view" model="ir.ui.view">
+        <field name="name">fleet.request.list</field>
+        <field name="model">fleet.request</field>
+        <field name="arch" type="xml">
+            <list string="Fleet Requests">
+                <field name="pickup_location"/>
+                <field name="drop_location"/>
+                <field name="vehicle_id"/>
+                <field name="requester_id"/>
+                <field name="driver_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="fleet_request_form_view" model="ir.ui.view">
+        <field name="name">fleet.request.form</field>
+        <field name="model">fleet.request</field>
+        <field name="arch" type="xml">
+            <form string="Fleet Request">
+                <header>
+                    <!-- Submit button: visible only in draft -->
+                    <button name="action_submit" type="object" string="Submit"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <!-- Approve button: visible only in submitted -->
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-success"
+                            invisible="state != 'submitted'"/>
+
+                    <!-- Reject button: visible only in submitted -->
+                    <button name="action_reject" type="object" string="Reject"
+                            class="btn-danger"
+                            invisible="state != 'submitted'"/>
+
+                    <!-- Status bar to show current state -->
+                    <field name="state" widget="statusbar"/>
+            </header>
+                <sheet>
+                    <group>
+                        <field name="pickup_location" required="true"/>
+                        <field name="drop_location" required="true"/>
+                        <field name="vehicle_id" required="true"/>
+                        <field name="requester_id"/>
+                        <field name="driver_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="fleet_request_action" model="ir.actions.act_window">
+        <field name="name">Fleet Requests</field>
+        <field name="res_model">fleet.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="fleet_request_list_view"/>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="fleet_request_menu_root" name="Fleet Requests"/>
+    <menuitem id="fleet_request_menu" name="Fleet Requests" parent="fleet_request_menu_root" 
+              action="fleet_request_action"/>
+</odoo>

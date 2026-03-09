@@ -1,0 +1,183 @@
+/* ────────────────────────────────────────────────
+   Attendance Request - Statusbar Styling
+   ──────────────────────────────────────────────── */
+
+/* Main container - push to right + nice background */
+.o_form_view header .o_statusbar_status {
+    margin-left: auto !important;
+    margin-right: 24px !important;
+    background: white;
+    border-radius: 8px;
+    padding: 4px 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border: 1px solid #e9ecef;
+}
+
+/* Each status pill / button */
+.o_form_view .o_statusbar_status .btn,
+.o_form_view .o_statusbar_status .o_arrow_button {
+    min-width: 110px !important;
+    padding: 7px 14px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    border-radius: 6px !important;
+    margin: 0 3px !important;
+    transition: all 0.18s ease;
+}
+
+/* Hover effect (non-active states) */
+.o_form_view .o_statusbar_status .btn:hover:not(.active):not(.btn-primary) {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+}
+
+/* Active / current state - strong visual highlight */
+.o_form_view .o_statusbar_status .btn.active,
+.o_form_view .o_statusbar_status .btn.btn-primary {
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.3) !important;
+    transform: scale(1.03);
+    font-weight: 600 !important;
+}
+.o_form_view .o_statusbar_status .btn[data-value="submit"] {
+    background-color: #e3f2fd !important;
+    color: #1565c0 !important;
+    border: 1px solid #90caf9 !important;
+}
+
+/* Custom colors per state (override Odoo defaults if needed) */
+.o_form_view .o_statusbar_status .btn[data-value="draft"] {
+    background-color: #e3f2fd !important;
+    color: #1565c0 !important;
+    border: 1px solid #90caf9 !important;
+}
+
+.o_form_view .o_statusbar_status .btn[data-value="submitted"] {
+    background-color: #f3e5f5 !important;
+    color: #7b1fa2 !important;
+    border: 1px solid #ce93d8 !important;
+}
+
+.o_form_view .o_statusbar_status .btn[data-value="hr_review"] {
+    background-color: #fff3e0 !important;
+    color: #ef6c00 !important;
+    border: 1px solid #ffcc80 !important;
+}
+
+.o_form_view .o_statusbar_status .btn[data-value="approved"] {
+    background-color: #e8f5e9 !important;
+    color: #2e7d32 !important;
+    border: 1px solid #a5d6a7 !important;
+    font-weight: bold !important;
+}
+
+.o_form_view .o_statusbar_status .btn[data-value="rejected"] {
+    background-color: #ffebee !important;
+    color: #c62828 !important;
+    border: 1px solid #ef9a9a !important;
+}
+
+/* ────────────────────────────────────────────────
+   Styling for Attendance Lines table (One2many list)
+   ──────────────────────────────────────────────── */
+
+/* Main table container */
+/* .o_form_view .o_field_one2many .o_list_view {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    margin-top: 8px;
+} */
+
+/* Table header */
+.o_form_view .o_list_view table thead th {
+    background: linear-gradient(to bottom, #f8f9fa, #e9ecef) !important;
+    color: #495057 !important;
+    font-weight: 500 !important;
+    text-align: center !important;
+    border-bottom: 2px solid #dee2e6 !important;
+    padding: 5px 6px !important;
+    white-space: nowrap;
+} 
+
+/* Table body rows */
+/* .o_form_view .o_list_view table tbody tr {
+    transition: background-color 0.15s ease;
+} */
+
+/* Zebra striping */
+/* .o_form_view .o_list_view table tbody tr:nth-child(even) {
+    background-color: #f8f9fa !important;
+} */
+
+/* Hover effect */
+/* .o_form_view .o_list_view table tbody tr:hover {
+    background-color: #e9ecef !important;
+} */
+
+/* Cells */
+/* .o_form_view .o_list_view table td {
+    padding: 10px 12px !important;
+    vertical-align: middle !important;
+    border-top: 1px solid #dee2e6 !important;
+} */
+
+/* Right-align numeric columns (hours, totals) */
+/* .o_form_view .o_list_view table td.o_list_number,
+.o_form_view .o_list_view table td[name="worked_hours"],
+.o_form_view .o_list_view table td[name="total_work"] {
+    text-align: right !important;
+    font-weight: 500 !important;
+} */
+
+/* Bold totals / sums row (if you have sum="..." on fields) */
+.o_form_view .o_list_view table tfoot td {
+    background: #e9ecef !important;
+    font-weight: bold !important;
+    color: #212529 !important;
+}
+
+/* "Add a line" button styling */
+.o_form_view .o_field_one2many .o_list_view .o_list_add {
+    background: #e9f7ef !important;
+    color: #2e7d32 !important;
+    border-top: 1px solid #dee2e6 !important;
+    padding: 10px !important;
+    font-weight: 500 !important;
+    text-align: center !important;
+    cursor: pointer;
+}
+
+.o_form_view .o_field_one2many .o_list_view .o_list_add:hover {
+    background: #d4edda !important;
+}
+
+/* Warning message styling */
+.o_form_view .o_text_red {
+    background: #fff5f5;
+    border-left: 4px solid #dc3545;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+/* Hide date part in datetime fields that should show only time */
+.o_form_view .o_field_widget[name="check_in"] .o_datetime_picker,
+.o_form_view .o_field_widget[name="check_out"] .o_datetime_picker,
+.o_form_view .o_field_widget[name="break_in"] .o_datetime_picker,
+.o_form_view .o_field_widget[name="break_out"] .o_datetime_picker {
+    display: none !important; /* hide date picker part */
+}
+
+/* Force time input to be wider and centered */
+.o_form_view .o_field_widget[name="check_in"] input,
+.o_form_view .o_field_widget[name="check_out"] input,
+.o_form_view .o_field_widget[name="break_in"] input,
+.o_form_view .o_field_widget[name="break_out"] input {
+    text-align: center !important;
+    width: 100px !important;
+}
+/* static/src/css/custom.css */
+.o_one2many .o_field_x2many_list_row_add:where([readonly]) {
+    display: none !important;
+}

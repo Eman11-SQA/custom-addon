@@ -1,0 +1,97 @@
+<!-- <odoo>
+    <template id="crm_dashboard_template" name="CRM Dashboard">
+        <t t-call="website.layout">
+            <div class="container mt16">
+                <h1>CRM Dashboard</h1>
+
+                <!-- Cards Row (using flexbox for side-by-side) -->
+                <div class="d-flex flex-wrap gap-3">
+                    <!-- Total Leads Card -->
+                    <div class="card text-center card-hover flex-fill" style="min-width: 200px; background-color: #f0f8ff;">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Leads</h5>
+                            <p class="card-text"><t t-esc="total_leads"/></p>
+                        </div>
+                    </div>
+
+                    <!-- Platform Cards -->
+                    <t t-foreach="platform_data.items()" t-as="item">
+                        <div class="card text-center card-hover flex-fill" style="min-width: 200px; background-color: #ffe4b5;">
+                            <div class="card-body">
+                                <h5 class="card-title"><t t-esc="item[0]"/></h5>
+                                <p class="card-text"><t t-esc="item[1]"/></p>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- Bar Chart -->
+                <div class="mt16">
+                    <canvas id="stageChart"></canvas>
+                </div>
+
+                <!-- Styling for cards -->
+                <style>
+                    .card-hover {
+                        cursor: pointer;
+                        transition: transform 0.2s, box-shadow 0.2s;
+                    }
+                    .card-hover:hover {
+                        transform: translateY(-5px);
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+                    }
+                </style>
+
+                <!-- Chart.js -->
+                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                <script type="text/javascript">
+                    document.addEventListener('DOMContentLoaded', function () {
+                        var ctx = document.getElementById('stageChart').getContext('2d');
+                        var stageData = <t t-raw="stage_data_json"/>; // t-raw is important
+
+                        var labels = Object.keys(stageData);
+                        var values = Object.values(stageData);
+
+                        // Create array of colors for each bar
+                        var defaultColors = labels.map(() => 'rgba(54, 162, 235, 0.5)');
+
+                        var chart = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: 'Leads by Stage',
+                                    data: values,
+                                    backgroundColor: defaultColors,
+                                    borderColor: 'rgba(54, 162, 235, 1)',
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                scales: {
+                                    y: { beginAtZero: true, precision: 0 }
+                                }
+                            }
+                        });
+
+                        // Card click highlights corresponding bar
+                        var cards = document.querySelectorAll('.card-hover');
+                        cards.forEach(function(card, index){
+                            card.addEventListener('click', function(){
+                                // Reset all bars
+                                chart.data.datasets[0].backgroundColor = labels.map(() => 'rgba(54, 162, 235, 0.5)');
+                                
+                                // Skip Total Leads card (index 0)
+                                if(index > 0){
+                                    chart.data.datasets[0].backgroundColor[index-1] = 'rgba(255, 99, 132, 0.7)';
+                                }
+                                chart.update();
+                            });
+                        });
+                    });
+                </script>
+            </div>
+        </t>
+    </template>
+</odoo> -->

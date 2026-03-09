@@ -1,0 +1,21 @@
+<!-- <?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="student_1" model="student.management">
+        <field name="roll_no">001</field>
+        <field name="name">Ali</field>
+        <field name="age">15</field>
+        <field name="gender">male</field>
+    </record>
+    <record id="student_2" model="student.management">
+        <field name="roll_no">002</field>
+        <field name="name">Sara</field>
+        <field name="age">16</field>
+        <field name="gender">female</field>
+    </record>
+    <record id="student_3" model="student.management">
+        <field name="roll_no">003</field>
+        <field name="name">Ahmed</field>
+        <field name="age">17</field>
+        <field name="gender">male</field>
+    </record>
+</odoo> -->

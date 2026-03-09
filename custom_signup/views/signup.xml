@@ -1,0 +1,42 @@
+<odoo>
+    <!-- Backend Form View -->
+    <record id="view_signup_form" model="ir.ui.view">
+        <field name="name">signup.form.view</field>
+        <field name="model">custom.signup</field>
+        <field name="arch" type="xml">
+            <form string="Signup Form">
+                <sheet>
+                    <group>
+                        <!-- Basic Signup Fields -->
+                        <field name="name"/>
+                        <field name="email"/>
+                        <field name="phone"/>
+                        <field name="user_type"/>
+                        <field name="company_name"/>
+                        <field name="employee_id"/>
+
+                        <!-- File Upload Fields -->
+                        <!-- <field name="document_file" filename="document_file_filename"/> -->
+                        <field name="cnic_front" filename="cnic_front_filename"/>
+                        <field name="cnic_back" filename="cnic_back_filename"/>
+                    </group>
+                    <footer>
+                        <button string="Save" type="object" name="action_save" class="btn-primary"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_signup_form" model="ir.actions.act_window">
+        <field name="name">Signup Form</field>
+        <field name="res_model">custom.signup</field>
+        <field name="view_mode">form,tree</field>
+        <field name="view_id" ref="view_signup_form"/>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_signup_root" name="Signup"/>
+    <menuitem id="menu_signup_form" name="Form" parent="menu_signup_root" action="action_signup_form"/>
+</odoo>

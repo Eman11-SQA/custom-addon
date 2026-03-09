@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Credit Management Category -->
+    <record id="module_category_credit_management" model="ir.module.category">
+        <field name="name">Credit Management</field>
+        <field name="description">Access rights for Credit Management module</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <!-- Credit Management Privilege (Odoo 19: groups are under privilege_id, not category_id) -->
+    <record id="res_groups_privilege_credit_management" model="res.groups.privilege">
+        <field name="name">Credit Management</field>
+        <field name="category_id" ref="module_category_credit_management"/>
+    </record>
+
+    <!-- Manage Credit Limit Group -->
+    <record id="group_manage_credit_limit" model="res.groups">
+        <field name="name">Manage Credit Limit</field>
+        <field name="comment">Grants users access rights to edit the credit management fields on contacts.</field>
+        <field name="privilege_id" ref="res_groups_privilege_credit_management"/>
+    </record>
+
+    <!-- Override Credit Limit Group -->
+    <record id="group_override_credit_limit" model="res.groups">
+        <field name="name">Override Credit Limit</field>
+        <field name="comment">Allows users to override credit limits on sale orders.</field>
+        <field name="privilege_id" ref="res_groups_privilege_credit_management"/>
+        <field name="implied_ids" eval="[(4, ref('group_manage_credit_limit'))]"/>
+    </record>
+
+</odoo>

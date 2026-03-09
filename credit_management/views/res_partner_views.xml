@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Partner Form View - Inherit to add Credit Management fields -->
+    <record id="view_partner_form_credit_management" model="ir.ui.view">
+        <field name="name">res.partner.form.credit.management</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!-- Add Credit Management section in Sales & Purchases tab -->
+            <xpath expr="//page[@name='sales_purchases']" position="inside">
+                <separator string="Credit Management"
+                           groups="credit_management.group_manage_credit_limit"/>
+                <group groups="credit_management.group_manage_credit_limit">
+                    <group>
+                        <field name="credit_limit_amount"
+                               widget="monetary"/>
+                        <field name="total_credit_used"
+                               widget="monetary"
+                               readonly="1"/>
+                        <field name="override_credit_threshold"
+                               widget="monetary"/>
+                        <field name="credit_hold"/>
+                    </group>
+                    <group>
+                        <field name="has_overdue_invoices" readonly="1"/>
+                        <field name="hold_delivery_till_payment"/>
+                        <field name="is_partner_credit"/>
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- Add Partner Credit Limits (Multi-Company) -->
+            <xpath expr="//page[@name='sales_purchases']" position="inside">
+                <group string="Partner Credit Limits (Multi-Company)"
+                       invisible="not is_partner_credit"
+                       groups="credit_management.group_manage_credit_limit">
+                    <field name="partner_credit_limit_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="company_id"/>
+                            <field name="credit_limit" widget="monetary"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Partner List View - Add credit fields -->
+    <record id="view_partner_tree_credit_management" model="ir.ui.view">
+        <field name="name">res.partner.tree.credit.management</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="credit_limit_amount" string="Credit Limit" optional="hide"/>
+                <field name="total_credit_used" string="Credit Used" optional="hide"/>
+                <field name="credit_hold" optional="hide"/>
+                <field name="has_overdue_invoices" string="Overdue" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Partner Search View - Add credit management filters -->
+    <record id="view_partner_search_credit_management" model="ir.ui.view">
+        <field name="name">res.partner.search.credit.management</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='inactive']" position="after">
+                <separator/>
+                <filter string="On Credit Hold" name="credit_hold"
+                        domain="[('credit_hold', '=', True)]"/>
+                <filter string="Has Overdue Invoices" name="overdue_invoices"
+                        domain="[('has_overdue_invoices', '=', True)]"/>
+                <filter string="Hold Delivery" name="hold_delivery"
+                        domain="[('hold_delivery_till_payment', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

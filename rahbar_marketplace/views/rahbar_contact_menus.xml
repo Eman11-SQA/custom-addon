@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+    <!-- Rahbar Customers: only contacts that are customers (customer_rank > 0) -->
+    <record id="action_rahbar_customers" model="ir.actions.act_window">
+        <field name="name">Rahbar Customers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('customer_rank', '>', 0)]</field>
+        <field name="context">{'default_is_company': True, 'res_partner_search_mode': 'customer'}</field>
+        <field name="search_view_id" ref="base.view_res_partner_filter"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No customers yet
+            </p>
+            <p>
+                Only contacts used as customers (with at least one sale) are shown here.
+            </p>
+        </field>
+    </record>
+
+    <!-- Rahbar Vendors: only contacts that are vendors (supplier_rank > 0) -->
+    <record id="action_rahbar_vendors" model="ir.actions.act_window">
+        <field name="name">Rahbar Vendors</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('supplier_rank', '>', 0)]</field>
+        <field name="context">{'default_is_company': True, 'res_partner_search_mode': 'supplier'}</field>
+        <field name="search_view_id" ref="base.view_res_partner_filter"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No vendors yet
+            </p>
+            <p>
+                Only contacts used as vendors (with at least one purchase) are shown here.
+            </p>
+        </field>
+    </record>
+
+    <!-- Rahbar submenu under Contacts -->
+    <menuitem id="menu_rahbar_contacts"
+        name="Rahbar"
+        parent="contacts.menu_contacts"
+        sequence="5"/>
+
+    <menuitem id="menu_rahbar_customers"
+        name="Customers"
+        action="action_rahbar_customers"
+        parent="menu_rahbar_contacts"
+        sequence="1"/>
+
+    <menuitem id="menu_rahbar_vendors"
+        name="Vendors"
+        action="action_rahbar_vendors"
+        parent="menu_rahbar_contacts"
+        sequence="2"/>
+    </data>
+</odoo>

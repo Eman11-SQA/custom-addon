@@ -1,0 +1,70 @@
+/* shift_dashboard.css - FINAL alignment fix (stretched issue khatam) */
+
+.o_list_view table {
+    width: 100% !important;
+    table-layout: fixed !important;           /* Columns fixed rahenge, stretch nahi honge */
+    border-collapse: collapse !important;
+    margin: 0 auto !important;
+    font-size: 14px;
+    min-height: 200px !important;             /* Neeche extra space kam karne ke liye */
+}
+
+.o_list_view table th,
+.o_list_view table td {
+    text-align: left !important;
+    padding: 10px 12px !important;
+    vertical-align: middle !important;
+    border: 1px solid #dee2e6 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.o_list_view table th {
+    background-color: #f8f9fa !important;
+    font-weight: 600 !important;
+    color: #495057;
+}
+
+/* Day column */
+.o_list_view table td:nth-child(1),
+.o_list_view table th:nth-child(1) {
+    width: 220px !important;
+    min-width: 220px !important;
+}
+
+/* Shift column */
+.o_list_view table td:nth-child(2),
+.o_list_view table th:nth-child(2) {
+    width: 450px !important;
+    min-width: 450px !important;
+}
+
+/* Time text */
+.o_list_view table td:nth-child(2) .o_field_widget {
+    font-weight: 500 !important;
+    text-align: center !important;
+}
+
+/* Off / empty cell */
+.o_list_view table td:empty,
+.o_list_view table td .o_field_widget:empty {
+    color: #6c757d !important;
+    font-style: italic !important;
+    text-align: center !important;
+    padding: 20px 0 !important;
+}
+
+/* No content message */
+.o_list_view .o_nocontent {
+    text-align: center !important;
+    color: #6c757d !important;
+    font-style: italic !important;
+    padding: 30px 0 !important;
+    min-height: 100px !important;
+}
+
+/* Hover effect */
+.o_list_view table tr:hover td {
+    background-color: #f1f3f5 !important;
+}

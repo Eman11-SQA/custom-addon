@@ -1,0 +1,94 @@
+/* ================= PAGE ================= */
+.page {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    background-color: #f4f6f8;
+    padding: 20px;
+}
+
+/* ================= TITLE ================= */
+.title-box {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 12px;
+    background-color: #1f4e79;
+    color: #ffffff;
+    margin-bottom: 15px;
+    border-radius: 4px;
+}
+
+/* ================= INFO TABLE ================= */
+.info-table {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.info-table td {
+    /* padding: 5px; */
+   
+}
+
+/* ================= MAIN TABLE ================= */
+.main-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+/* HEADER */
+.main-table thead tr {
+    background-color: #3f8f94;
+    color: #ffffff;
+}
+
+.main-table th {
+    padding: 8px;
+    border: 1px solid #444;
+    text-align: center;
+}
+
+/* BODY */
+.main-table td {
+    padding: 7px;
+    border: 1px solid #444;
+}
+
+/* ZEBRA STRIPES */
+.main-table tbody tr:nth-child(even) {
+    background-color: #eef5f6;
+}
+
+/* TOTAL */
+.total-label {
+    font-size: 13px;
+    font-weight: bold;
+    background-color: #d9edf7;
+}
+
+.total-amount {
+    font-size: 14px;
+    font-weight: bold;
+    background-color: #d9edf7;
+}
+
+/* ALIGNMENTS */
+.center {
+    text-align: center;
+}
+
+.text-left {
+    text-align: left;
+}
+
+/* FOOTER */
+.footer-note {
+    margin-top: 20px;
+    font-size: 10px;
+    text-align: center;
+    color: #666;
+}
+.cont
+{
+border: 1px solid red;
+}

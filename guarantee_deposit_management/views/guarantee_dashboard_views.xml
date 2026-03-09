@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         CREDIT & GUARANTEE DASHBOARD — List View (daily operations view)
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_dashboard_list" model="ir.ui.view">
+        <field name="name">guarantee.dashboard.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Credit &amp; Guarantee Dashboard"
+                  create="false"
+                  delete="false"
+                  decoration-danger="limit_lock_reason != False or credit_risk_rating == 'high_risk'"
+                  decoration-warning="receivable_over_threshold or credit_risk_rating == 'moderate'"
+                  decoration-success="release_eligible">
+                <!-- Risk Score -->
+                <field name="credit_risk_score" string="Score" optional="show"/>
+                <field name="credit_risk_rating" widget="badge" string="Rating"
+                       decoration-success="credit_risk_rating == 'excellent'"
+                       decoration-warning="credit_risk_rating == 'good'"
+                       decoration-danger="credit_risk_rating in ('moderate', 'high_risk')"
+                       optional="show"/>
+
+                <!-- Core Fields -->
+                <field name="name" string="Customer"/>
+                <field name="credit_limit_amount" widget="monetary" string="Credit Limit" optional="show"/>
+                <field name="active_credit_limit" widget="monetary" string="Active Limit" optional="show"/>
+                <field name="required_guarantee_amount" widget="monetary" string="Required" optional="show"/>
+                <field name="guarantee_deposit_amount" widget="monetary" string="Held" optional="show"/>
+                <field name="guarantee_shortfall" widget="monetary" string="Shortfall" optional="show"/>
+
+                <!-- Receivables & Utilization -->
+                <field name="total_receivable" widget="monetary" string="Receivables" optional="show"/>
+                <field name="utilization_percent" string="Util %" optional="show" widget="percentage"/>
+
+                <!-- Aging Buckets -->
+                <field name="aging_0_30" widget="monetary" string="0-30d" optional="show"/>
+                <field name="aging_31_60" widget="monetary" string="31-60d" optional="show"/>
+                <field name="aging_61_90" widget="monetary" string="61-90d" optional="show"/>
+                <field name="aging_90_plus" widget="monetary" string="90+d" optional="show"
+                       decoration-danger="aging_90_plus > 0"/>
+
+                <!-- Flags -->
+                <field name="receivable_over_threshold" string="&gt;70%" optional="show"/>
+                <field name="release_eligible" string="Release?" optional="show"/>
+                <field name="overdue_installment_count" string="OD Inst." optional="show"/>
+                <field name="limit_lock_reason" string="Lock Reason" optional="show"
+                       decoration-danger="limit_lock_reason != False"/>
+
+                <!-- Hidden computed fields needed for decoration -->
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         DASHBOARD — Search View with Quick Filters
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_dashboard_search" model="ir.ui.view">
+        <field name="name">guarantee.dashboard.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search string="Credit &amp; Guarantee Dashboard">
+                <field name="name" string="Customer"/>
+                <separator/>
+                <!-- Quick Filters (stored fields only) -->
+                <filter string="Locked Only" name="locked_only"
+                        domain="[('limit_lock_reason', '!=', False)]"/>
+                <filter string="Shortfall &gt; 0" name="has_shortfall"
+                        domain="[('guarantee_shortfall', '>', 0)]"/>
+                <filter string="High Risk" name="high_risk"
+                        domain="[('credit_risk_rating', '=', 'high_risk')]"/>
+                <filter string="Moderate Risk" name="moderate_risk"
+                        domain="[('credit_risk_rating', '=', 'moderate')]"/>
+                <separator/>
+                <filter string="Credit Customers Only" name="credit_customers"
+                        domain="[('is_partner_credit', '=', True)]"/>
+                <group>
+                    <filter string="Risk Rating" name="group_risk" context="{'group_by': 'credit_risk_rating'}"/>
+                    <filter string="Lock Reason" name="group_lock" context="{'group_by': 'limit_lock_reason'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         DASHBOARD — Window Action
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="action_guarantee_dashboard" model="ir.actions.act_window">
+        <field name="name">Credit &amp; Guarantee Dashboard</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_guarantee_dashboard_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('base.view_partner_form')})]"/>
+        <field name="search_view_id" ref="view_guarantee_dashboard_search"/>
+        <field name="domain">[('is_partner_credit', '=', True)]</field>
+        <field name="context">{'search_default_credit_customers': 1}</field>
+    </record>
+
+</odoo>

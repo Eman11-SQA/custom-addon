@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_monthly_summary" model="ir.ui.view">
+        <field name="name">hr.employee.form.monthly.summary</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Monthly Summary">
+                   <group string="Select Period">
+                        <field name="selected_month"/>
+                        <field name="selected_year"/>
+                    </group>
+
+                    <group string="Attendance Summary">
+                        <field name="total_present" readonly="1"/>
+                        <field name="total_leaves" readonly="1"/>
+                        <field name="total_absent" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,123 @@
+/* ======================= */
+/* Signup Choice Cards */
+
+.signup-card {
+    background-color: #fff;
+    border: 1px solid #e3e3e3;
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    text-align: center;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    text-decoration: none;
+}
+
+.signup-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    text-decoration: none;
+}
+
+.signup-card .icon i {
+    color: #007bff;
+    font-size: 3rem;
+    margin-bottom: 10px;
+    transition: color 0.3s ease;
+}
+
+.signup-card:hover .icon i {
+    color: #0056b3;
+}
+
+.signup-card h3 {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.signup-card p {
+    font-size: 0.95rem;
+    color: #666;
+}
+
+.signup-card .btn {
+    width: 100%;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+/* ======================= */
+/* General Form Styling */
+/* ======================= */
+
+
+
+/* File Upload Inputs */
+input[type="file"] {
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    padding: 5px 10px;
+    width: 100%;
+}
+
+/* ......................................................................................................... */
+/* Signup heading style */
+.container h2{
+    /* background-color: #b7854a; */
+    color: black;
+    font-size:large;
+    border-radius: 4px;
+    text-align: center; 
+    font-weight: bold;
+}
+
+/* Form container style */
+.container.mt-5.mb-5 {
+    background-color: #ffffff;  /* white */
+    padding: 30px 40px;
+    border-radius: 10px;
+    max-width: 800px;
+    margin: 40px auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+/* Input fields & select width and style */
+.custom-input {
+    max-width: 400px;  /* limit width */
+    width: 100%;       /* responsive */
+    margin: 8px auto;    /* center horizontally */
+    display: block;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    padding: 10px 15px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}  
+
+.form-group1{
+    display: grid;
+    /* justify-content:center ;
+    align-items: center; */
+}
+
+/* File input boxes: same width as others */
+/* input[type="file"].custom-input {
+    padding: 5px 10px;
+} */
+
+/* Optional: center submit button */
+button.btn-primary.mt-3 {
+    max-width: 150px;
+    display: block;
+    margin: 25px auto 0 auto;
+}
+
+/* Responsive for smaller screens */
+@media (max-width: 767px) {
+    .container.mt-5.mb-5 {
+        padding: 20px 20px;
+        max-width: 90%;
+    }
+    .custom-input {
+        max-width: 100%;
+    }
+}

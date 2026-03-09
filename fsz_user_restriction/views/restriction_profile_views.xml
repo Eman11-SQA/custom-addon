@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==================== FORM VIEW ==================== -->
+    <record id="view_fsz_restriction_profile_form" model="ir.ui.view">
+        <field name="name">fsz.restriction.profile.form</field>
+        <field name="model">fsz.restriction.profile</field>
+        <field name="arch" type="xml">
+            <form string="Restriction Profile">
+                <header/>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(fsz_user_restriction.action_fsz_restriction_audit_log)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-history"
+                                context="{'search_default_level_profile': 1}">
+                            <span class="o_stat_text">Audit Log</span>
+                        </button>
+                    </div>
+                    <div class="o_ribbon o_ribbon_top_right" invisible="active">
+                        <span class="bg-danger text-white">Archived</span>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. Branch Manager Profile"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="active" invisible="1"/>
+                            <field name="user_count" string="Assigned Users"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <!-- Tab 1: Companies (Level 1) -->
+                        <page string="Allowed Companies" name="companies">
+                            <group string="Level 1 — Company Pool">
+                                <field name="company_ids" widget="many2many_tags" nolabel="1"
+                                       options="{'no_create': True}"/>
+                            </group>
+                            <div class="alert alert-info" role="alert">
+                                <strong>How it works:</strong> These companies define the pool of allowed companies.
+                                This pool is only applied to the modules listed in the "Module Restrictions" tab.
+                                Modules NOT listed there will continue to use Odoo's native access (all companies).
+                            </div>
+                        </page>
+
+                        <!-- Tab 2: Modules (Level 2) -->
+                        <page string="Module Restrictions" name="modules">
+                            <field name="module_restriction_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="module_id" options="{'no_create': True}"/>
+                                    <field name="model_ids" widget="many2many_tags" readonly="1"
+                                           optional="hide"/>
+                                </list>
+                            </field>
+                            <div class="alert alert-warning" role="alert">
+                                <strong>Note:</strong> Only modules listed here will be restricted to the
+                                company pool above. All other modules retain full Odoo native access.
+                            </div>
+                        </page>
+
+                        <!-- Tab 3: Menus (Level 4) -->
+                        <page string="Menu Restrictions" name="menus">
+                            <field name="menu_restriction_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="menu_id" options="{'no_create': True}"/>
+                                    <field name="restriction_type"/>
+                                    <field name="menu_complete_name" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Tab 4: Users -->
+                        <page string="Assigned Users" name="users">
+                            <field name="user_ids" nolabel="1"
+                                   widget="many2many"
+                                   options="{'no_create': True}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                    <field name="company_ids" widget="many2many_tags"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Tab 5: Notes -->
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Internal notes about this profile..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==================== LIST VIEW ==================== -->
+    <record id="view_fsz_restriction_profile_list" model="ir.ui.view">
+        <field name="name">fsz.restriction.profile.list</field>
+        <field name="model">fsz.restriction.profile</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_ids" widget="many2many_tags"/>
+                <field name="user_count" string="Users"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==================== SEARCH VIEW ==================== -->
+    <record id="view_fsz_restriction_profile_search" model="ir.ui.view">
+        <field name="name">fsz.restriction.profile.search</field>
+        <field name="model">fsz.restriction.profile</field>
+        <field name="arch" type="xml">
+            <search string="Restriction Profiles">
+                <field name="name"/>
+                <field name="company_ids"/>
+                <field name="user_ids"/>
+                <filter name="archived" string="Archived"
+                        domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_active" string="Active Status"
+                            context="{'group_by': 'active'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== ACTION ==================== -->
+    <record id="action_fsz_restriction_profile" model="ir.actions.act_window">
+        <field name="name">Restriction Profiles</field>
+        <field name="res_model">fsz.restriction.profile</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fsz_restriction_profile_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a Restriction Profile
+            </p>
+            <p>
+                Restriction Profiles are reusable templates that define company,
+                module, and menu access restrictions. Assign profiles to users
+                for bulk access management.
+            </p>
+        </field>
+    </record>
+
+</odoo>

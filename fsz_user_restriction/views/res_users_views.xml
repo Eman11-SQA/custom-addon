@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Extend User Form with Restriction Smart Button and Fields -->
+    <record id="view_users_form_fsz_restriction" model="ir.ui.view">
+        <field name="name">res.users.form.fsz.restriction</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <!-- Smart Button -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_restriction_override"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-lock"
+                        groups="fsz_user_restriction.group_restriction_admin">
+                    <field name="is_restriction_active" widget="boolean" invisible="1"/>
+                    <div class="o_stat_info">
+                        <span class="o_stat_text"
+                              invisible="not is_restriction_active">Restricted</span>
+                        <span class="o_stat_text"
+                              invisible="is_restriction_active">No Restrictions</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <!-- Restriction Profile field in Preferences tab -->
+            <xpath expr="//page[@name='preferences']//group" position="inside">
+                <field name="restriction_profile_id"
+                       options="{'no_create': True}"
+                       groups="fsz_user_restriction.group_restriction_admin"/>
+                <field name="restriction_summary" readonly="1"
+                       groups="fsz_user_restriction.group_restriction_admin"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

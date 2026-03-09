@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Add the shift field to employee form view -->
+        <record id="view_employee_form_inherit_shift" model="ir.ui.view">
+            <field name="name">hr.employee.form.inherit.shift</field>
+            <field name="model">hr.employee</field>
+            <field name="inherit_id" ref="hr.view_employee_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='resource_calendar_id']" position="after">
+                    <field name="shift_id"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Add Additional Images page to employee form -->
+        <record id="view_employee_form_inherit_images" model="ir.ui.view">
+            <field name="name">hr.employee.form.inherit.images</field>
+            <field name="model">hr.employee</field>
+            <field name="inherit_id" ref="hr.view_employee_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page string="Additional Images" groups="hr.group_hr_user">
+                        <field name="additional_image_ids" context="{'default_employee_id': id}">
+                          <kanban class="o_kanban_small_column">
+                                <field name="image"/>
+                                <templates>
+                                    <t t-name="card">
+                                        <div class="o_kanban_card">
+                                            <img t-att-src="kanban_image('hr.employee.image', 'image', record.id.raw_value)"
+                                                class="img img-fluid"/>
+                                        </div>
+                                    </t>
+                                </templates>
+                          </kanban>
+
+
+                        </field>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Employee Image Form View -->
+        <record id="view_hr_employee_image_form" model="ir.ui.view">
+            <field name="name">hr.employee.image.form</field>
+            <field name="model">hr.employee.image</field>
+            <field name="arch" type="xml">
+                <form string="Employee Image">
+                    <sheet>
+                        <group>
+                            <field name="image" widget="image" class="oe_avatar"/>
+                        </group>
+                        <group>
+                            <field name="name"/>
+                            <field name="employee_id"/>
+                            <field name="image_type"/>
+                            <field name="image_date"/>
+                            <field name="sequence"/>
+                        </group>
+                        <notebook>
+                            <page string="Description">
+                                <field name="description"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

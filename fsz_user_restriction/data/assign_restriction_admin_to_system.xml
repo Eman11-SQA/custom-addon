@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+
+    <!-- Give all Administration / Settings users the Restriction Administrator group
+         so they can see and use the FSZ User Restrictions menu. -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('fsz_user_restriction.group_restriction_admin'))]"/>
+    </record>
+
+</odoo>

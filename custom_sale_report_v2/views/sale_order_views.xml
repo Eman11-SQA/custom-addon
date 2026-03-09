@@ -1,0 +1,15 @@
+<odoo>
+    <record id="view_order_form_inherit_custom_report_v2" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.custom.report.v2</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(custom_sale_report_v2.action_report_custom_saleorder_v2)d"
+                        string="Print Custom Sale Report"
+                        type="action"
+                        class="btn-primary"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         APPLY GUARANTEE WIZARD
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_apply_wizard_form" model="ir.ui.view">
+        <field name="name">guarantee.apply.wizard.form</field>
+        <field name="model">guarantee.apply.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Apply Guarantee to Receivables">
+                <sheet>
+                    <div class="o_form_view_container">
+                        <h2>Apply Guarantee to Receivables</h2>
+
+                        <!-- Customer Summary -->
+                        <group string="Customer Summary">
+                            <group>
+                                <field name="partner_id" readonly="1"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="guarantee_balance" widget="monetary" readonly="1"
+                                       string="Guarantee Balance"/>
+                                <field name="total_outstanding" widget="monetary" readonly="1"
+                                       string="Total Outstanding"/>
+                                <field name="utilization_percent" readonly="1" string="Utilization %"
+                                       widget="percentage"/>
+                            </group>
+                            <group>
+                                <field name="credit_risk_score" readonly="1" string="Credit Score"/>
+                            </group>
+                        </group>
+
+                        <separator/>
+
+                        <!-- User Inputs -->
+                        <group string="Apply Settings">
+                            <group>
+                                <field name="amount_to_apply" widget="monetary"/>
+                                <field name="allocation_method" widget="radio"/>
+                            </group>
+                        </group>
+
+                        <!-- Invoice Allocation Lines -->
+                        <separator string="Invoice Allocation"/>
+                        <field name="line_ids">
+                            <list editable="bottom">
+                                <field name="invoice_id" readonly="1"/>
+                                <field name="invoice_date" readonly="1"/>
+                                <field name="due_date" readonly="1"/>
+                                <field name="age_days" readonly="1" string="Age (Days)"/>
+                                <field name="outstanding" widget="monetary" readonly="1"/>
+                                <field name="apply_amount" widget="monetary"
+                                       readonly="False"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+
+                        <!-- Post-Apply Preview -->
+                        <separator string="After Apply Preview"/>
+                        <group>
+                            <group>
+                                <field name="balance_after" widget="monetary" readonly="1"
+                                       string="Guarantee Balance After"/>
+                                <field name="receivables_after" widget="monetary" readonly="1"
+                                       string="Receivables After"/>
+                                <field name="utilization_after" readonly="1" string="Utilization % After"
+                                       widget="percentage"/>
+                            </group>
+                        </group>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_confirm"
+                            string="Confirm &amp; Post Journal Entry"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_guarantee_apply_wizard" model="ir.actions.act_window">
+        <field name="name">Apply Guarantee to Receivables</field>
+        <field name="res_model">guarantee.apply.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         RELEASE GUARANTEE WIZARD
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_release_wizard_form" model="ir.ui.view">
+        <field name="name">guarantee.release.wizard.form</field>
+        <field name="model">guarantee.release.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Release Guarantee Deposit">
+                <sheet>
+                    <h2>Release Guarantee Deposit</h2>
+
+                    <!-- Lock Warning -->
+                    <div class="alert alert-danger" role="alert"
+                         invisible="not will_trigger_lock">
+                        <strong>⚠ LIMIT LOCK WARNING</strong><br/>
+                        <field name="lock_warning_message" readonly="1" nolabel="1"/>
+                    </div>
+
+                    <!-- Section 1: Summary -->
+                    <group string="Customer Summary">
+                        <group>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="guarantee_balance" widget="monetary" readonly="1"/>
+                            <field name="total_receivables" widget="monetary" readonly="1"/>
+                            <field name="credit_limit" widget="monetary" readonly="1"/>
+                            <field name="credit_risk_score" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="balance_after_release" widget="monetary" readonly="1"/>
+                            <field name="minimum_threshold" widget="monetary" readonly="1"/>
+                            <field name="will_trigger_lock" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <separator/>
+
+                    <!-- Section 2: Release Amount -->
+                    <group string="Release Amount">
+                        <field name="release_type" widget="radio"/>
+                        <field name="release_amount" widget="monetary"
+                               invisible="release_type != 'partial'"
+                               required="release_type == 'partial'"/>
+                    </group>
+
+                    <!-- Section 3: Payment Method -->
+                    <group string="Refund Method">
+                        <field name="refund_method" widget="radio"/>
+                        <field name="company_bank_journal_id"
+                               invisible="refund_method != 'bank_transfer'"
+                               required="refund_method == 'bank_transfer'"/>
+                        <field name="partner_bank_id"
+                               invisible="refund_method != 'bank_transfer'"
+                               domain="[('partner_id', '=', partner_id)]"/>
+                        <field name="payment_date"/>
+                        <field name="reference"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_confirm"
+                            string="Confirm Release"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_guarantee_release_wizard" model="ir.actions.act_window">
+        <field name="name">Release Guarantee Deposit</field>
+        <field name="res_model">guarantee.release.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         BULK PAYMENT IMPORT WIZARD
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_bulk_import_wizard_form" model="ir.ui.view">
+        <field name="name">guarantee.bulk.payment.import.wizard.form</field>
+        <field name="model">guarantee.bulk.payment.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bulk Guarantee Payment Import">
+                <sheet>
+                    <h2>Import Guarantee Payments from CSV</h2>
+
+                    <div class="alert alert-info" role="alert">
+                        <strong>CSV Format:</strong>
+                        Customer Name, Amount, Payment Date (YYYY-MM-DD), Payment Reference, Bank Reference
+                    </div>
+
+                    <!-- Step 1: Upload -->
+                    <group string="Upload File" invisible="state != 'upload'">
+                        <field name="csv_file" widget="binary" filename="csv_filename"/>
+                        <field name="csv_filename" invisible="1"/>
+                        <field name="journal_id" required="1"
+                               domain="[('type', 'in', ['bank', 'cash'])]"/>
+                        <field name="auto_match"/>
+                    </group>
+
+                    <!-- Step 2: Preview -->
+                    <div invisible="state != 'preview'">
+                        <separator string="Import Preview"/>
+                        <field name="preview_line_ids" readonly="1">
+                            <list decoration-success="match_status == 'matched'"
+                                  decoration-danger="match_status == 'not_found'"
+                                  decoration-warning="match_status == 'ambiguous'">
+                                <field name="row_number" string="#"/>
+                                <field name="customer_name"/>
+                                <field name="partner_id"/>
+                                <field name="amount" widget="monetary"/>
+                                <field name="payment_date"/>
+                                <field name="payment_reference"/>
+                                <field name="installment_id"/>
+                                <field name="match_status" widget="badge"
+                                       decoration-success="match_status == 'matched'"
+                                       decoration-danger="match_status == 'not_found'"
+                                       decoration-warning="match_status == 'ambiguous'"/>
+                            </list>
+                        </field>
+                    </div>
+
+                    <!-- Step 3: Done -->
+                    <div invisible="state != 'done'">
+                        <field name="result_message" readonly="1" nolabel="1"/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_preview"
+                            string="Preview"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state != 'upload'"/>
+                    <button name="action_import"
+                            string="Import Payments"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'preview'"/>
+                    <button string="Close"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_guarantee_bulk_import_wizard" model="ir.actions.act_window">
+        <field name="name">Bulk Payment Import</field>
+        <field name="res_model">guarantee.bulk.payment.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         BULK REMINDER WIZARD
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_bulk_reminder_wizard_form" model="ir.ui.view">
+        <field name="name">guarantee.bulk.reminder.wizard.form</field>
+        <field name="model">guarantee.bulk.reminder.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Send Installment Reminders">
+                <sheet>
+                    <h2>Send Bulk Installment Reminders</h2>
+                    <group>
+                        <field name="reminder_type" widget="radio"/>
+                        <field name="send_method" widget="radio"/>
+                        <field name="partner_ids" widget="many2many_tags"
+                               string="Specific Customers (leave empty for all)"
+                               domain="[('is_partner_credit', '=', True)]"/>
+                        <field name="custom_message"
+                               placeholder="Custom message (optional)..."
+                               invisible="send_method not in ('chatter', 'email')"/>
+                    </group>
+                    <div invisible="not result_message" class="alert alert-success">
+                        <field name="result_message" readonly="1" nolabel="1"/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_send"
+                            string="Send Reminders"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_guarantee_bulk_reminder_wizard" model="ir.actions.act_window">
+        <field name="name">Send Bulk Reminders</field>
+        <field name="res_model">guarantee.bulk.reminder.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         BULK INVOICE WIZARD
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_bulk_invoice_wizard_form" model="ir.ui.view">
+        <field name="name">guarantee.bulk.invoice.wizard.form</field>
+        <field name="model">guarantee.bulk.invoice.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bulk Generate Guarantee Invoices">
+                <sheet>
+                    <h2>Bulk Generate Guarantee Invoices</h2>
+                    <group>
+                        <field name="target_month" string="Target Month (leave empty for all due)"/>
+                        <field name="partner_ids" widget="many2many_tags"
+                               string="Specific Customers (leave empty for all)"
+                               domain="[('is_partner_credit', '=', True)]"/>
+                        <field name="include_overdue"/>
+                    </group>
+                    <div invisible="not result_message" class="alert alert-success">
+                        <field name="result_message" readonly="1" nolabel="1"/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_generate"
+                            string="Generate Invoices"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_guarantee_bulk_invoice_wizard" model="ir.actions.act_window">
+        <field name="name">Bulk Generate Invoices</field>
+        <field name="res_model">guarantee.bulk.invoice.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

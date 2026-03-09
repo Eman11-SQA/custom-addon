@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_resource_calendar_shift_manager,access.resource.calendar.shift.manager,resource.model_resource_calendar,hr_employee_shift.group_shift_manager,1,1,1,1
+access_resource_calendar_attendance_shift_manager,access.resource.calendar.attendance.shift.manager,resource.model_resource_calendar_attendance,hr_employee_shift.group_shift_manager,1,1,1,1
+access_hr_employee_shift_day_user,hr.employee.shift.day.user,model_hr_employee_shift_day,hr.group_hr_user,1,1,1,1
+access_hr_employee_shift_day_manager,hr.employee.shift.day.manager,model_hr_employee_shift_day,hr_employee_shift.group_shift_manager,1,1,1,1

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_partner_credit_limit_user,partner.credit.limit.user,model_partner_credit_limit,base.group_user,1,0,0,0
+access_partner_credit_limit_manage,partner.credit.limit.manage,model_partner_credit_limit,group_manage_credit_limit,1,1,1,1
+access_credit_limit_warning_user,credit.limit.warning.user,model_credit_limit_warning,base.group_user,1,1,1,1

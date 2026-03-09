@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE COMPLETION CERTIFICATE — QWeb PDF Report
+         Triggered from: guarantee.request (when status = complete)
+    ══════════════════════════════════════════════════════════════════ -->
+
+    <template id="guarantee_certificate_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o"/>
+            <div class="page">
+                <!-- Certificate Header -->
+                <div class="row">
+                    <div class="col-12 text-center mb-5">
+                        <h1 class="text-uppercase fw-bold" style="letter-spacing: 3px;">
+                            Guarantee Deposit Certificate
+                        </h1>
+                        <p class="text-muted fs-6">Certificate No: GDC-<t t-esc="o.name"/></p>
+                        <hr style="border: 2px solid #333;"/>
+                    </div>
+                </div>
+
+                <!-- Certificate Body -->
+                <div class="row">
+                    <div class="col-12 text-center mb-4">
+                        <p class="fs-5">This certifies that:</p>
+                        <h2 class="fw-bold mt-2 mb-1">
+                            <t t-esc="o.partner_id.name"/>
+                        </h2>
+                        <t t-if="o.partner_id.street">
+                            <p class="text-muted">
+                                <t t-esc="o.partner_id.street or ''"/>
+                                <t t-if="o.partner_id.city">, <t t-esc="o.partner_id.city"/></t>
+                                <t t-if="o.partner_id.country_id">, <t t-esc="o.partner_id.country_id.name"/></t>
+                            </p>
+                        </t>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 text-center mb-4">
+                        <p class="fs-5">Has deposited a total guarantee amount of:</p>
+                        <h2 class="fw-bold text-success mt-2">
+                            <t t-esc="o.currency_id.symbol"/>
+                            <t t-esc="'{:,.2f}'.format(o.required_amount)"/>
+                        </h2>
+                        <p class="text-muted">
+                            (<t t-esc="o.currency_id.name"/> — <t t-esc="o.required_amount"/>)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Details Table -->
+                <div class="row mb-4">
+                    <div class="col-8 offset-2">
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold bg-light" style="width:50%">Against Credit Limit</td>
+                                    <td>
+                                        <t t-esc="o.currency_id.symbol"/>
+                                        <t t-esc="'{:,.2f}'.format(o.partner_id.credit_limit_amount)"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold bg-light">Request Reference</td>
+                                    <td><t t-esc="o.name"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold bg-light">Type</td>
+                                    <td>
+                                        <t t-if="o.trigger == 'initial'">Initial Setup</t>
+                                        <t t-else="">Limit Increase</t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold bg-light">Total Installments</td>
+                                    <td><t t-esc="len(o.installment_ids)"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold bg-light">First Installment</td>
+                                    <td>
+                                        <t t-if="o.installment_ids">
+                                            <t t-esc="o.installment_ids[0].planned_date and o.installment_ids[0].planned_date.strftime('%d %B %Y') or ''"/>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold bg-light">Completion Date</td>
+                                    <td>
+                                        <t t-if="o.installment_ids">
+                                            <t t-esc="o.installment_ids[-1:].planned_date and o.installment_ids[-1:].planned_date.strftime('%d %B %Y') or ''"/>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <t t-if="o.guarantor_id">
+                                    <tr>
+                                        <td class="fw-bold bg-light">Guarantor</td>
+                                        <td><t t-esc="o.guarantor_id.name"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Legal Text -->
+                <div class="row mb-5">
+                    <div class="col-12 text-center">
+                        <p class="fst-italic text-muted px-5">
+                            This deposit is held as refundable security against the credit facility
+                            extended to the above-named customer. It shall be returned in accordance
+                            with the agreed terms and conditions upon fulfillment of all obligations.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Signatures -->
+                <div class="row mt-5">
+                    <div class="col-4 text-center">
+                        <div style="border-top: 1px solid #000; margin-top: 50px; padding-top: 5px;">
+                            <strong>Credit Manager</strong><br/>
+                            <small>Date: _______________</small>
+                        </div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="border-top: 1px solid #000; margin-top: 50px; padding-top: 5px;">
+                            <strong>Accountant</strong><br/>
+                            <small>Date: _______________</small>
+                        </div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="border-top: 1px solid #000; margin-top: 50px; padding-top: 5px;">
+                            <strong>Company Stamp</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Report Action for Guarantee Certificate -->
+    <record id="action_report_guarantee_certificate" model="ir.actions.report">
+        <field name="name">Guarantee Certificate</field>
+        <field name="model">guarantee.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">guarantee_deposit_management.guarantee_certificate_document</field>
+        <field name="report_file">guarantee_deposit_management.guarantee_certificate_document</field>
+        <field name="print_report_name">'Guarantee-Certificate-%s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_guarantee_request"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

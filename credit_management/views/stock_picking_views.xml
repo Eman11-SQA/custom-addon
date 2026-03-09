@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Stock Picking Form View - Add hold delivery field -->
+    <record id="view_stock_picking_form_credit_management" model="ir.ui.view">
+        <field name="name">stock.picking.form.credit.management</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <!-- Add warning banner for held deliveries -->
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-danger text-center mb-0" role="alert"
+                     invisible="not hold_delivery_till_payment">
+                    <strong>
+                        <i class="fa fa-lock"/>
+                        Delivery Held - Waiting for Payment
+                    </strong>
+                </div>
+            </xpath>
+
+            <!-- Add hold delivery field -->
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="hold_delivery_till_payment" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Stock Picking List View - Add hold delivery column -->
+    <record id="view_stock_picking_tree_credit_management" model="ir.ui.view">
+        <field name="name">stock.picking.tree.credit.management</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="hold_delivery_till_payment" string="Delivery Hold"
+                       optional="hide" widget="boolean"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

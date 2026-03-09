@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         TOP-LEVEL MENU: Guarantee Deposits
+    ══════════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_guarantee_root"
+              name="Guarantee Deposits"
+              sequence="52"
+              groups="guarantee_deposit_management.group_guarantee_user"/>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         DASHBOARD
+    ══════════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_guarantee_dashboard"
+              name="Dashboard"
+              parent="menu_guarantee_root"
+              action="action_guarantee_dashboard"
+              sequence="10"
+              groups="guarantee_deposit_management.group_guarantee_user"/>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         OPERATIONS SUB-MENU
+    ══════════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_guarantee_operations"
+              name="Operations"
+              parent="menu_guarantee_root"
+              sequence="20"
+              groups="guarantee_deposit_management.group_guarantee_collections"/>
+
+    <menuitem id="menu_guarantee_requests"
+              name="Guarantee Requests"
+              parent="menu_guarantee_operations"
+              action="action_guarantee_request"
+              sequence="10"/>
+
+    <menuitem id="menu_guarantee_installments"
+              name="Installments"
+              parent="menu_guarantee_operations"
+              action="action_guarantee_installment"
+              sequence="20"/>
+
+    <menuitem id="menu_limit_increase_requests"
+              name="Limit Increase Requests"
+              parent="menu_guarantee_operations"
+              action="action_limit_increase_request"
+              sequence="30"/>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         REPORTS SUB-MENU
+    ══════════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_guarantee_reports"
+              name="Reports"
+              parent="menu_guarantee_root"
+              sequence="30"
+              groups="guarantee_deposit_management.group_guarantee_user"/>
+
+    <menuitem id="menu_guarantee_history"
+              name="Guarantee History"
+              parent="menu_guarantee_reports"
+              action="action_guarantee_history"
+              sequence="10"/>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         BULK OPERATIONS SUB-MENU
+    ══════════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_guarantee_bulk"
+              name="Bulk Operations"
+              parent="menu_guarantee_root"
+              sequence="40"
+              groups="guarantee_deposit_management.group_guarantee_accountant"/>
+
+    <menuitem id="menu_guarantee_bulk_import"
+              name="Import Payments (CSV)"
+              parent="menu_guarantee_bulk"
+              action="action_guarantee_bulk_import_wizard"
+              sequence="10"/>
+
+    <menuitem id="menu_guarantee_bulk_reminder"
+              name="Send Reminders"
+              parent="menu_guarantee_bulk"
+              action="action_guarantee_bulk_reminder_wizard"
+              sequence="20"
+              groups="guarantee_deposit_management.group_guarantee_collections"/>
+
+    <menuitem id="menu_guarantee_bulk_invoice"
+              name="Generate Invoices"
+              parent="menu_guarantee_bulk"
+              action="action_guarantee_bulk_invoice_wizard"
+              sequence="30"/>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         CONFIGURATION (under Accounting Settings)
+    ══════════════════════════════════════════════════════════════════ -->
+    <!-- Settings are added to Accounting > Settings via the view inheritance in res_config_settings_views.xml -->
+
+</odoo>

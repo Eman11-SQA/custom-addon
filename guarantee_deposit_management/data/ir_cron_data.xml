@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <!-- Nightly: Update installment statuses + check consecutive overdue → lock -->
+    <record id="cron_update_installment_statuses" model="ir.cron">
+        <field name="name">Guarantee: Update Installment Statuses &amp; Check Locks</field>
+        <field name="model_id" ref="model_guarantee_installment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_update_installment_statuses()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+
+    <!-- Nightly: Send SMS reminders N days before due -->
+    <record id="cron_send_installment_reminders" model="ir.cron">
+        <field name="name">Guarantee: Send Installment Reminders</field>
+        <field name="model_id" ref="model_guarantee_installment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_installment_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+
+    <!-- Nightly: Auto-mark complete guarantee requests -->
+    <record id="cron_check_guarantee_completion" model="ir.cron">
+        <field name="name">Guarantee: Check Request Completion</field>
+        <field name="model_id" ref="model_guarantee_request"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_check_completion()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+
+</odoo>

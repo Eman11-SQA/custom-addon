@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Assign Profile Wizard Form -->
+    <record id="view_fsz_assign_profile_wizard_form" model="ir.ui.view">
+        <field name="name">fsz.assign.profile.wizard.form</field>
+        <field name="model">fsz.assign.profile.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Assign Restriction Profile">
+                <group>
+                    <field name="profile_id" options="{'no_create': True}"/>
+                    <field name="replace_existing"/>
+                </group>
+                <group>
+                    <field name="user_ids" widget="many2many_tags"
+                           options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button string="Assign" name="action_assign" type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Action -->
+    <record id="action_fsz_assign_profile_wizard" model="ir.actions.act_window">
+        <field name="name">Assign Restriction Profile</field>
+        <field name="res_model">fsz.assign.profile.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

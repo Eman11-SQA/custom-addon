@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="hr_expense_form_inherit" model="ir.ui.view">
+        <field name="name">hr.expense.form.inherit</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Replace old date field with datetime -->
+            <xpath expr="//field[@name='date']" position="replace">
+                <field name="expense_datetime" string="Expense Date and Time"/>
+            </xpath>
+
+            <!-- Rename Total Amount -->
+            <xpath expr="//field[@name='total_amount']" position="attributes">
+                <attribute name="string">Total Expense</attribute>
+            </xpath>
+
+            <!-- Extra Details + Notebook Pages -->
+            <xpath expr="//sheet" position="inside">
+                <!-- <group string="Extra Details">
+                    <field name="companycard"/>
+                    <field name="purchase"/>
+                    <field name="borrow"/>
+                </group> -->
+
+                <notebook>
+                    <!-- Page 1: Documents -->
+                    <page string="Documents">
+                        <group>
+                            <field name="expense_document_ids" widget="many2many_binary" options="{'no_create': True}" />
+                        </group>
+                    </page>
+
+                    <!-- Page 2: Credit Card Info -->
+                    <page string="Credit Card Info">
+                        <group>
+                            <field name="credit_card_number"/>
+                            <field name="credit_card_holder"/>
+                            <field name="credit_card_expiry"/>
+                            <field name="credit_card_cvv"/>
+                            <field name="credit_card_type_id" options="{'no_create': False}"/>
+                            <field name="bank_id" options="{'no_create': False}"/>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

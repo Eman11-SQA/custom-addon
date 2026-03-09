@@ -1,0 +1,18 @@
+<odoo>
+
+    <!-- Root Menu -->
+    <menuitem id="menu_edu_root" name="Education"/>
+
+    <!-- Students Menu -->
+    <menuitem id="menu_edu_student"
+              name="Students"
+              parent="menu_edu_root"
+              action="action_student"/>
+
+    <!-- Courses Menu -->
+    <menuitem id="menu_edu_course"
+              name="Courses"
+              parent="menu_edu_root"
+              action="action_course"/>
+
+</odoo>

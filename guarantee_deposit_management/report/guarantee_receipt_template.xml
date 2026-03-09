@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE INSTALLMENT RECEIPT — QWeb PDF Report
+         Triggered from: guarantee.installment (when status = received)
+    ══════════════════════════════════════════════════════════════════ -->
+
+    <template id="guarantee_receipt_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o"/>
+            <div class="page">
+                <div class="row">
+                    <div class="col-12 text-center mb-4">
+                        <h2 class="text-uppercase fw-bold">Guarantee Deposit Receipt</h2>
+                        <p class="text-muted">Receipt No: <t t-esc="o.request_id.name"/>-R<t t-esc="str(o.sequence).zfill(3)"/></p>
+                        <p class="text-muted">Date: <t t-esc="o.planned_date and o.planned_date.strftime('%d %B %Y') or ''"/></p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td class="fw-bold" style="width:40%">Received From:</td>
+                                <td><t t-esc="o.partner_id.name"/></td>
+                            </tr>
+                            <t t-if="o.partner_id.vat">
+                                <tr>
+                                    <td class="fw-bold">NTN/CNIC:</td>
+                                    <td><t t-esc="o.partner_id.vat"/></td>
+                                </tr>
+                            </t>
+                            <tr>
+                                <td class="fw-bold">Address:</td>
+                                <td><t t-esc="o.partner_id.street or ''"/>
+                                    <t t-if="o.partner_id.city">, <t t-esc="o.partner_id.city"/></t>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-6">
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td class="fw-bold" style="width:50%">Request Reference:</td>
+                                <td><t t-esc="o.request_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Installment:</td>
+                                <td>#<t t-esc="o.sequence"/> of <t t-esc="len(o.request_id.installment_ids)"/></td>
+                            </tr>
+                            <t t-if="o.payment_id">
+                                <tr>
+                                    <td class="fw-bold">Payment Ref:</td>
+                                    <td><t t-esc="o.payment_id.name"/></td>
+                                </tr>
+                            </t>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Description</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        Security / Guarantee Deposit Installment<br/>
+                                        <small class="text-muted">
+                                            Installment #<t t-esc="o.sequence"/> — Ref: <t t-esc="o.request_id.name"/>
+                                        </small>
+                                    </td>
+                                    <td class="text-end fw-bold">
+                                        <t t-esc="o.currency_id.symbol"/>
+                                        <t t-esc="'{:,.2f}'.format(o.received_amount)"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Total Received</td>
+                                    <td class="text-end">
+                                        <t t-esc="o.currency_id.symbol"/>
+                                        <t t-esc="'{:,.2f}'.format(o.received_amount)"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Running Total -->
+                <div class="row mb-4">
+                    <div class="col-6 offset-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Total Required:</td>
+                                <td class="text-end">
+                                    <t t-esc="o.currency_id.symbol"/>
+                                    <t t-esc="'{:,.2f}'.format(o.request_id.required_amount)"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total Collected to Date:</td>
+                                <td class="text-end fw-bold">
+                                    <t t-esc="o.currency_id.symbol"/>
+                                    <t t-esc="'{:,.2f}'.format(o.request_id.collected_amount)"/>
+                                </td>
+                            </tr>
+                            <tr class="table-warning">
+                                <td>Remaining Balance:</td>
+                                <td class="text-end">
+                                    <t t-esc="o.currency_id.symbol"/>
+                                    <t t-esc="'{:,.2f}'.format(o.request_id.shortfall)"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <p class="text-muted fst-italic">
+                            This deposit is refundable as per the agreed terms and conditions.
+                            The guarantee deposit is held as security against the credit limit
+                            extended to the customer.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Signatures -->
+                <div class="row mt-5">
+                    <div class="col-4 text-center">
+                        <div style="border-top: 1px solid #000; margin-top: 40px; padding-top: 5px;">
+                            <strong>Received By</strong><br/>
+                            <small>(Accountant)</small>
+                        </div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="border-top: 1px solid #000; margin-top: 40px; padding-top: 5px;">
+                            <strong>Authorized By</strong><br/>
+                            <small>(Credit Manager)</small>
+                        </div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div style="border-top: 1px solid #000; margin-top: 40px; padding-top: 5px;">
+                            <strong>Company Stamp</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Report Action for Guarantee Receipt -->
+    <record id="action_report_guarantee_receipt" model="ir.actions.report">
+        <field name="name">Guarantee Receipt</field>
+        <field name="model">guarantee.installment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">guarantee_deposit_management.guarantee_receipt_document</field>
+        <field name="report_file">guarantee_deposit_management.guarantee_receipt_document</field>
+        <field name="print_report_name">'Guarantee-Receipt-%s' % (object.request_id.name)</field>
+        <field name="binding_model_id" ref="model_guarantee_installment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,116 @@
+<odoo>
+    <!-- Signup CSS for frontend -->
+  <template id="custom_signup_assets" name="Custom Signup CSS">
+      <t t-call-assets="web.assets_frontend" t-js="false">
+          <link rel="stylesheet" href="/custom_signup/static/src/css/signup.css"/>
+       </t>
+   </template>
+
+
+    <!-- Signup Choice Page -->
+    <template id="signup_choice_page" name="Signup Choice Page">
+        <t t-call="website.layout">
+            <div class="container mt-5 mb-5">
+                <h2 class="text-center mb-5">Sign Up As</h2>
+                <div class="row justify-content-center">
+                    <div class="col-md-4 mb-4">
+                        <a href="/custom/signup/form?type=vendor" class="signup-card text-decoration-none text-center d-block p-4 rounded shadow">
+                            <div class="icon mb-3"><i class="fa fa-briefcase fa-3x"></i></div>
+                            <h3 class="mb-2">Vendor</h3>
+                            <p class="text-muted">Sign up as a Vendor and manage your products &amp; orders.</p>
+                            <span class="btn btn-primary mt-3">Sign Up</span>
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <a href="/custom/signup/form?type=retailer" class="signup-card text-decoration-none text-center d-block p-4 rounded shadow">
+                            <div class="icon mb-3"><i class="fa fa-user fa-3x"></i></div>
+                            <h3 class="mb-2">Retailer</h3>
+                            <p class="text-muted">Sign up as a Retailer and explore products from Vendors.</p>
+                            <span class="btn btn-success mt-3">Sign Up</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Signup Form Page -->
+    <template id="signup_form_page" name="Custom Signup Form Page">
+        <t t-call="website.layout">
+            <div class="container mt-5 mb-5">
+                <h2 class="signup-heading">Sign Up as <t t-esc="user_type.capitalize()"/></h2>
+
+                <t t-if="error">
+                    <div class="alert alert-danger" t-esc="error"/>
+                </t>
+
+                <form t-att-action="'/custom/signup/form?type=' + user_type" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <div class="form-group">
+                        <input type="text" name="name" placeholder="Name" class="form-control custom-input" required="required"/>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="email" name="login" placeholder="Email" class="form-control custom-input" required="required"/>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="password" name="password" placeholder="Password" class="form-control custom-input" required="required"/>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="text" name="phone" placeholder="Phone" class="form-control custom-input"/>
+                    </div>
+
+                    <div class="form-group">
+                        <select name="employee_id" class="form-control custom-input">
+                            <option value="">Select Employee</option>
+                            <t t-foreach="employees" t-as="emp">
+                                <option t-att-value="emp.id"><t t-esc="emp.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Vendor only field -->
+                    <t t-if="user_type == 'vendor'">
+                        <div class="form-group">
+                            <input type="text" name="company_name" placeholder="Company Name" class="form-control custom-input"/>
+                        </div>
+                    </t>
+
+                    <!-- Document Upload (Vendor + Retailer)
+                    <div class="form-group">
+                        <label>Upload Document</label>
+                        <input type="file" name="document_file" class="form-control custom-input"/>
+                    </div> -->
+
+                    <!-- CNIC Upload (Front & Back) -->
+                    <div class="form-group1">
+                        <label style="margin-left:170px; margin-top:15px" class="">CNIC Front</label>
+                       <input type="file" name="cnic_front" class="form-control custom-input" accept="image/*,.pdf"/>
+                    </div>
+
+                    <div class="form-group2">
+                        <label style="margin-left:170px; margin-top:15px ; margin-botton : 2px">CNIC Back</label>
+                        <input type="file" name="cnic_back" class="form-control custom-input" accept="image/*,.pdf"/>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mt-3">Sign Up</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+
+
+    <!-- Signup Success Page -->
+    <template id="signup_success" name="Signup Success">
+        <t t-call="website.layout">
+            <div class="container mt-5 mb-5 text-center">
+                <h2>Thank You, <t t-esc="name"/>!</h2>
+                <p>Your signup was successful &amp; you can now <a href="/web/login">login here</a>.</p>
+            </div>
+        </t>
+    </template>
+</odoo>

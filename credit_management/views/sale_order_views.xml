@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Sale Order Form View - Inherit to add credit management fields -->
+    <record id="view_sale_order_form_credit_management" model="ir.ui.view">
+        <field name="name">sale.order.form.credit.management</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Add credit warning banner at the top -->
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning text-center mb-0" role="alert"
+                     invisible="not credit_limit_warning">
+                    <strong>
+                        <i class="fa fa-exclamation-triangle"/>
+                        Credit Limit Warning
+                    </strong>
+                    <field name="credit_limit_warning" nolabel="1"/>
+                </div>
+            </xpath>
+
+            <!-- Add credit management fields in the form -->
+            <xpath expr="//group[@name='sale_info']" position="inside">
+                <field name="override_credit_limit"
+                       groups="credit_management.group_override_credit_limit"/>
+                <field name="over_credit" readonly="1"
+                       invisible="not over_credit"/>
+                <field name="hold_delivery_till_payment"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Sale Order List View - Add Over Credit column -->
+    <record id="view_sale_order_tree_credit_management" model="ir.ui.view">
+        <field name="name">sale.order.tree.credit.management</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="over_credit" string="Over Credit" optional="show"
+                       widget="boolean"/>
+                <field name="hold_delivery_till_payment" string="Hold Delivery"
+                       optional="hide" widget="boolean"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Sale Order Search View - Add credit management filters -->
+    <record id="view_sale_order_search_credit_management" model="ir.ui.view">
+        <field name="name">sale.order.search.credit.management</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='activities_upcoming_all']" position="after">
+                <separator/>
+                <filter string="Over Credit" name="over_credit"
+                        domain="[('over_credit', '=', True)]"/>
+                <filter string="Credit Override" name="credit_override"
+                        domain="[('override_credit_limit', '=', True)]"/>
+                <filter string="Hold Delivery" name="hold_delivery"
+                        domain="[('hold_delivery_till_payment', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

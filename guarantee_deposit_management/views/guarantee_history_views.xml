@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE HISTORY — Form View (read-only)
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_history_form" model="ir.ui.view">
+        <field name="name">guarantee.history.form</field>
+        <field name="model">guarantee.history</field>
+        <field name="arch" type="xml">
+            <form string="Guarantee History Entry" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group string="Event">
+                            <field name="partner_id" readonly="1"/>
+                            <field name="event_date" readonly="1"/>
+                            <field name="event_type" widget="badge"
+                                   decoration-success="event_type in ('deposit_received','limit_activated','limit_restored','guarantee_released','limit_increase_approved')"
+                                   decoration-danger="event_type in ('limit_locked')"
+                                   decoration-warning="event_type in ('guarantee_applied','credit_override')"
+                                   readonly="1"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="amount" widget="monetary" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Balance Snapshots">
+                            <field name="guarantee_bal_before" widget="monetary" readonly="1"/>
+                            <field name="guarantee_bal_after" widget="monetary" readonly="1"/>
+                            <field name="receivable_before" widget="monetary" readonly="1"/>
+                            <field name="receivable_after" widget="monetary" readonly="1"/>
+                            <field name="credit_score_before" readonly="1"/>
+                            <field name="credit_score_after" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="References">
+                        <field name="move_id" readonly="1"/>
+                        <field name="payment_id" readonly="1"/>
+                        <field name="allocation_method" readonly="1"
+                               invisible="event_type != 'guarantee_applied'"/>
+                    </group>
+                    <group string="Applied Invoices"
+                           invisible="event_type != 'guarantee_applied'">
+                        <field name="applied_invoice_ids" readonly="1" nolabel="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="invoice_date"/>
+                                <field name="amount_total" widget="monetary"/>
+                                <field name="state"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" readonly="1" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE HISTORY — List View
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_history_list" model="ir.ui.view">
+        <field name="name">guarantee.history.list</field>
+        <field name="model">guarantee.history</field>
+        <field name="arch" type="xml">
+            <list string="Guarantee History" create="false" edit="false"
+                  decoration-success="event_type in ('deposit_received','limit_activated','limit_restored','guarantee_released','limit_increase_approved')"
+                  decoration-danger="event_type in ('limit_locked')"
+                  decoration-warning="event_type in ('guarantee_applied','credit_override','limit_increase_requested')">
+                <field name="event_date"/>
+                <field name="partner_id"/>
+                <field name="event_type" widget="badge"
+                       decoration-success="event_type in ('deposit_received','limit_activated','limit_restored','guarantee_released','limit_increase_approved')"
+                       decoration-danger="event_type in ('limit_locked')"
+                       decoration-warning="event_type in ('guarantee_applied','credit_override')"/>
+                <field name="user_id"/>
+                <field name="amount" widget="monetary"/>
+                <field name="guarantee_bal_before" widget="monetary" optional="hide"/>
+                <field name="guarantee_bal_after" widget="monetary" optional="show"/>
+                <field name="receivable_before" widget="monetary" optional="hide"/>
+                <field name="receivable_after" widget="monetary" optional="hide"/>
+                <field name="credit_score_before" optional="hide"/>
+                <field name="credit_score_after" optional="hide"/>
+                <field name="allocation_method" optional="hide"/>
+                <field name="notes" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE HISTORY — Search View
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_history_search" model="ir.ui.view">
+        <field name="name">guarantee.history.search</field>
+        <field name="model">guarantee.history</field>
+        <field name="arch" type="xml">
+            <search string="Search Guarantee History">
+                <field name="partner_id" string="Customer"/>
+                <field name="user_id" string="User"/>
+                <separator/>
+                <filter string="Deposits Received" name="deposit_received"
+                        domain="[('event_type', '=', 'deposit_received')]"/>
+                <filter string="Limit Changes" name="limit_changes"
+                        domain="[('event_type', 'in', ['limit_activated','limit_locked','limit_restored'])]"/>
+                <filter string="Guarantee Applied" name="guarantee_applied"
+                        domain="[('event_type', '=', 'guarantee_applied')]"/>
+                <filter string="Guarantee Released" name="guarantee_released"
+                        domain="[('event_type', '=', 'guarantee_released')]"/>
+                <filter string="Limit Increase Events" name="limit_increase"
+                        domain="[('event_type', 'in', ['limit_increase_requested','limit_increase_approved','limit_increase_rejected'])]"/>
+                <filter string="Credit Overrides" name="credit_override"
+                        domain="[('event_type', '=', 'credit_override')]"/>
+                <separator/>
+                <filter string="This Month" name="this_month"
+                        domain="[('event_date', '&gt;=', (context_today()).strftime('%Y-%m-01'))]"/>
+                <filter string="Last 6 Months" name="last_6_months"
+                        domain="[('event_date', '&gt;=', (context_today() - relativedelta(months=6)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter string="Customer" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Event Type" name="group_event_type" context="{'group_by': 'event_type'}"/>
+                    <filter string="User" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'event_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE HISTORY — Window Action
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="action_guarantee_history" model="ir.actions.act_window">
+        <field name="name">Guarantee History</field>
+        <field name="res_model">guarantee.history</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_guarantee_history_search"/>
+    </record>
+
+</odoo>

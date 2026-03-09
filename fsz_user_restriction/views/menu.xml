@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Top-Level Menu under Settings -->
+    <menuitem id="menu_fsz_user_restriction_root"
+              name="FSZ User Restrictions"
+              parent="base.menu_administration"
+              sequence="90"
+              groups="fsz_user_restriction.group_restriction_admin"/>
+
+    <!-- Restriction Profiles -->
+    <menuitem id="menu_fsz_restriction_profile"
+              name="Restriction Profiles"
+              parent="menu_fsz_user_restriction_root"
+              action="action_fsz_restriction_profile"
+              sequence="10"/>
+
+    <!-- User Overrides -->
+    <menuitem id="menu_fsz_user_override"
+              name="User Overrides"
+              parent="menu_fsz_user_restriction_root"
+              action="action_fsz_user_restriction_override"
+              sequence="20"/>
+
+    <!-- Audit Log -->
+    <menuitem id="menu_fsz_restriction_audit_log"
+              name="Audit Log"
+              parent="menu_fsz_user_restriction_root"
+              action="action_fsz_restriction_audit_log"
+              sequence="30"/>
+
+</odoo>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+    <!-- Partner form: Location type on delivery/source addresses -->
+    <record id="view_partner_form_rahbar_marketplace" model="ir.ui.view">
+        <field name="name">res.partner.form.rahbar.marketplace</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!-- Contact type by address: Customer (delivery only) / Vendor (source only) / Both -->
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="address_role" readonly="1"/>
+            </xpath>
+            <!-- On address form (when type = delivery or source): Location type only -->
+            <xpath expr="//div[@name='div_address']" position="after">
+                <field name="address_business_type"
+                       invisible="type not in ('delivery', 'source')"
+                       placeholder="e.g. Retail shop, Manufacturing unit"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- Partner list: show Contact Type (by Address) so users can filter/group -->
+    <record id="view_partner_tree_rahbar_marketplace" model="ir.ui.view">
+        <field name="name">res.partner.list.rahbar.marketplace</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="address_role" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Partner search: filters for Contact Type (by address) and Location Type -->
+    <record id="view_res_partner_filter_rahbar_marketplace" model="ir.ui.view">
+        <field name="name">res.partner.search.rahbar.marketplace</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <!-- Contact Type by address: Customer / Vendor / Both -->
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="address_role" string="Contact Type (by address)"/>
+            </xpath>
+            <xpath expr="//filter[@name='type_company']" position="after">
+                <separator/>
+                <filter string="Customer (by address)" name="address_role_customer" domain="[('address_role', '=', 'customer')]"/>
+                <filter string="Vendor (by address)" name="address_role_vendor" domain="[('address_role', '=', 'vendor')]"/>
+                <filter string="Customer &amp; Vendor (by address)" name="address_role_both" domain="[('address_role', '=', 'both')]"/>
+            </xpath>
+            <!-- Location type: partners that have an address with this type -->
+            <xpath expr="//filter[@name='inactive']" position="before">
+                <separator/>
+                <filter string="Has Manufacturing Unit" name="has_manufacturing_unit" domain="[('child_ids.address_business_type', '=', 'manufacturing_unit')]"/>
+                <filter string="Has Wholesale Unit" name="has_wholesale_unit" domain="[('child_ids.address_business_type', '=', 'wholesale_unit')]"/>
+                <filter string="Has Distribution Center" name="has_distribution_center" domain="[('child_ids.address_business_type', '=', 'distribution_center')]"/>
+                <filter string="Has Retail Shop" name="has_retail_shop" domain="[('child_ids.address_business_type', '=', 'retail_shop')]"/>
+                <filter string="Has Warehouse" name="has_warehouse" domain="[('child_ids.address_business_type', '=', 'warehouse')]"/>
+                <filter string="Has End Customer" name="has_end_customer" domain="[('child_ids.address_business_type', '=', 'end_customer')]"/>
+            </xpath>
+            <!-- Group by Contact Type (by address) -->
+            <xpath expr="//filter[@name='group_country']" position="after">
+                <filter string="Contact Type (by address)" name="group_address_role" context="{'group_by': 'address_role'}"/>
+            </xpath>
+        </field>
+    </record>
+    </data>
+</odoo>

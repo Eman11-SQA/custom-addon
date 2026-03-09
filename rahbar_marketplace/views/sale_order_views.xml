@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+    <!-- Sale order form: add Source Address (like Delivery Address) -->
+    <record id="view_order_form_rahbar_marketplace" model="ir.ui.view">
+        <field name="name">sale.order.form.rahbar.marketplace</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_shipping_id']" position="after">
+                <field name="delivery_address_business_type"
+                       groups="account.group_delivery_invoice_address"
+                       invisible="not partner_shipping_id or not delivery_address_business_type"/>
+                <field name="partner_source_id"
+                       groups="account.group_delivery_invoice_address"
+                       options="{'no_quick_create': True}"
+                       context="{'default_type': 'source', 'show_address': False, 'show_vat': False, 'default_parent_id': partner_id}"
+                       readonly="state == 'cancel' or locked"/>
+                <field name="source_address_business_type"
+                       groups="account.group_delivery_invoice_address"
+                       invisible="not partner_source_id or not source_address_business_type"/>
+            </xpath>
+        </field>
+    </record>
+    </data>
+</odoo>

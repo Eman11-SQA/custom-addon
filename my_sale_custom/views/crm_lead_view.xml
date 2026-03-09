@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="crm_lead_kanban_custom_field" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.custom.field</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[contains(@class,'o_kanban_record')]" position="inside">
+                <div style="margin-top:5px;">
+                    <field name="x_custom_field"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

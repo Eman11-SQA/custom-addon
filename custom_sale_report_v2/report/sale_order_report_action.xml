@@ -1,0 +1,20 @@
+<!-- <odoo>
+    <record id="action_report_custom_saleorder_v2" model="ir.actions.report">
+        <field name="name">Custom Sale Order V2</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_sale_report_v2.report_custom_saleorder_v2</field>
+        <field name="print_report_name">'SaleOrder_' + object.name</field>
+    </record>
+</odoo> -->
+<odoo>
+    <record id="action_report_custom_saleorder_v2" model="ir.actions.report">
+        <field name="name">Custom Sale Order v2</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_sale_report_v2.report_custom_saleorder_v2</field>
+        <field name="print_report_name">'SaleOrder_' + object.name</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

@@ -1,0 +1,47 @@
+<odoo>
+
+    <!-- ========================= -->
+    <!-- COURSE LIST VIEW -->
+    <!-- ========================= -->
+    <record id="view_edu_course_list" model="ir.ui.view">
+        <field name="name">edu.course.list</field>
+        <field name="model">edu.course</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="credits"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- COURSE FORM VIEW -->
+    <!-- ========================= -->
+    <record id="view_edu_course_form" model="ir.ui.view">
+        <field name="name">edu.course.form</field>
+        <field name="model">edu.course</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="description"/>
+                        <field name="credits"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- COURSE ACTION -->
+    <!-- LIST FIRST, THEN FORM -->
+    <!-- ========================= -->
+    <record id="action_course" model="ir.actions.act_window">
+        <field name="name">Courses</field>
+        <field name="res_model">edu.course</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

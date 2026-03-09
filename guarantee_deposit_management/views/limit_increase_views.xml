@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         LIMIT INCREASE REQUEST — Form View
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_limit_increase_request_form" model="ir.ui.view">
+        <field name="name">guarantee.limit.increase.request.form</field>
+        <field name="model">guarantee.limit.increase.request</field>
+        <field name="arch" type="xml">
+            <form string="Credit Limit Increase Request">
+                <header>
+                    <button name="action_submit"
+                            string="Submit for Approval"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_cm_approve"
+                            string="Approve (Credit Manager)"
+                            type="object"
+                            class="btn-success"
+                            invisible="state != 'pending_cm'"
+                            groups="guarantee_deposit_management.group_guarantee_credit_manager"/>
+                    <button name="action_cfo_approve"
+                            string="Approve (CFO)"
+                            type="object"
+                            class="btn-success"
+                            invisible="state != 'pending_cfo'"
+                            groups="guarantee_deposit_management.group_guarantee_cfo"/>
+                    <button name="action_reject"
+                            string="Reject"
+                            type="object"
+                            class="btn-danger"
+                            invisible="state in ('approved', 'activated', 'rejected', 'draft')"/>
+                    <button name="action_reset_to_draft"
+                            string="Reset to Draft"
+                            type="object"
+                            invisible="state != 'rejected'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_cm,pending_cfo,approved,activated"/>
+                </header>
+
+                <sheet>
+                    <!-- CFO Required Warning -->
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not requires_cfo or state not in ('draft', 'pending_cm')">
+                        <strong>⚠ CFO Approval Required</strong>
+                        — Shortfall exceeds the CM-only ceiling. Both Credit Manager and CFO
+                        must approve this request.
+                    </div>
+
+                    <!-- Rejection Reason -->
+                    <div class="alert alert-danger" role="alert"
+                         invisible="state != 'rejected'">
+                        <strong>Rejected:</strong>
+                        <field name="rejection_reason" readonly="1" nolabel="1"/>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Request Details">
+                            <field name="partner_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="requested_by" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Limit Details">
+                            <field name="current_limit" widget="monetary" readonly="1"/>
+                            <field name="requested_limit" widget="monetary"
+                                   readonly="state != 'draft'"/>
+                            <field name="increase_amount" widget="monetary" readonly="1"/>
+                            <field name="additional_guarantee_required" widget="monetary" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Customer Snapshot (at submission)">
+                            <field name="current_guarantee_held" widget="monetary" readonly="1"/>
+                            <field name="current_receivables" widget="monetary" readonly="1"/>
+                            <field name="current_credit_score" readonly="1"/>
+                            <field name="current_risk_rating" readonly="1" widget="badge"
+                                   decoration-success="current_risk_rating == 'excellent'"
+                                   decoration-warning="current_risk_rating == 'good'"
+                                   decoration-danger="current_risk_rating in ('moderate', 'high_risk')"/>
+                            <field name="shortfall_on_existing" widget="monetary" readonly="1"/>
+                        </group>
+                        <group string="Approval Status">
+                            <field name="shortfall_percentage" readonly="1"/>
+                            <field name="requires_cfo" readonly="1"/>
+                            <field name="collection_rate"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Justification" name="justification">
+                            <field name="notes"
+                                   placeholder="Provide justification for the limit increase..."
+                                   readonly="state != 'draft'"/>
+                        </page>
+
+                        <page string="CM Approval" name="cm_approval"
+                              invisible="state not in ('pending_cm', 'pending_cfo', 'approved', 'activated')">
+                            <group>
+                                <field name="cm_approved_by" readonly="1"/>
+                                <field name="cm_approved_date" readonly="1"/>
+                                <field name="cm_notes"
+                                       readonly="state not in ('pending_cm',)"
+                                       placeholder="Credit Manager notes..."/>
+                            </group>
+                        </page>
+
+                        <page string="CFO Approval" name="cfo_approval"
+                              invisible="not requires_cfo or state not in ('pending_cfo', 'approved', 'activated')">
+                            <group>
+                                <field name="cfo_approved_by" readonly="1"/>
+                                <field name="cfo_approved_date" readonly="1"/>
+                                <field name="cfo_notes"
+                                       readonly="state not in ('pending_cfo',)"
+                                       placeholder="CFO notes..."/>
+                            </group>
+                        </page>
+
+                        <page string="Rejection" name="rejection"
+                              invisible="state != 'rejected'">
+                            <field name="rejection_reason"
+                                   placeholder="Reason for rejection..."
+                                   readonly="state not in ('pending_cm', 'pending_cfo')"/>
+                        </page>
+
+                        <page string="Result" name="result"
+                              invisible="state not in ('approved', 'activated')">
+                            <group>
+                                <field name="guarantee_request_id" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         LIMIT INCREASE REQUEST — List View
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_limit_increase_request_list" model="ir.ui.view">
+        <field name="name">guarantee.limit.increase.request.list</field>
+        <field name="model">guarantee.limit.increase.request</field>
+        <field name="arch" type="xml">
+            <list string="Limit Increase Requests"
+                  decoration-success="state in ('approved', 'activated')"
+                  decoration-warning="state in ('pending_cm', 'pending_cfo')"
+                  decoration-danger="state == 'rejected'"
+                  decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="current_limit" widget="monetary"/>
+                <field name="requested_limit" widget="monetary"/>
+                <field name="increase_amount" widget="monetary"/>
+                <field name="additional_guarantee_required" widget="monetary"/>
+                <field name="requires_cfo" optional="hide"/>
+                <field name="requested_by" optional="hide"/>
+                <field name="cm_approved_by" optional="hide"/>
+                <field name="cfo_approved_by" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state in ('approved', 'activated')"
+                       decoration-warning="state in ('pending_cm', 'pending_cfo')"
+                       decoration-danger="state == 'rejected'"
+                       decoration-info="state == 'draft'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         LIMIT INCREASE REQUEST — Search View
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_limit_increase_request_search" model="ir.ui.view">
+        <field name="name">guarantee.limit.increase.request.search</field>
+        <field name="model">guarantee.limit.increase.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Limit Increase Requests">
+                <field name="name" string="Reference"/>
+                <field name="partner_id" string="Customer"/>
+                <separator/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Pending CM" name="pending_cm" domain="[('state', '=', 'pending_cm')]"/>
+                <filter string="Pending CFO" name="pending_cfo" domain="[('state', '=', 'pending_cfo')]"/>
+                <filter string="Approved" name="approved" domain="[('state', 'in', ['approved', 'activated'])]"/>
+                <filter string="Rejected" name="rejected" domain="[('state', '=', 'rejected')]"/>
+                <separator/>
+                <filter string="Needs My Action" name="my_action"
+                        domain="[('state', 'in', ['pending_cm', 'pending_cfo'])]"/>
+                <filter string="Requires CFO" name="requires_cfo" domain="[('requires_cfo', '=', True)]"/>
+                <group>
+                    <filter string="Customer" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         LIMIT INCREASE REQUEST — Window Action
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="action_limit_increase_request" model="ir.actions.act_window">
+        <field name="name">Limit Increase Requests</field>
+        <field name="res_model">guarantee.limit.increase.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_limit_increase_request_search"/>
+        <field name="context">{'search_default_needs_my_action': 1}</field>
+    </record>
+
+</odoo>

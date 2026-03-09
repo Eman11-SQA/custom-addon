@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Menu Item ================= -->
+    <menuitem
+        id="menu_attendance_request_root"
+        name="Attendance Requests"
+        parent="hr_attendance.menu_hr_attendance_root"
+        action="action_attendance_request"
+        sequence="30"/>
+</odoo>

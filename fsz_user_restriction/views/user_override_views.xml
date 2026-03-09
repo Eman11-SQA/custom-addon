@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==================== FORM VIEW ==================== -->
+    <record id="view_fsz_user_restriction_override_form" model="ir.ui.view">
+        <field name="name">fsz.user.restriction.override.form</field>
+        <field name="model">fsz.user.restriction.override</field>
+        <field name="arch" type="xml">
+            <form string="User Restriction Override">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="user_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <!-- Company Override -->
+                        <page string="Company Override" name="company_override">
+                            <group>
+                                <field name="override_company"/>
+                            </group>
+                            <group invisible="not override_company">
+                                <field name="company_ids" widget="many2many_tags" nolabel="1"
+                                       options="{'no_create': True}"/>
+                            </group>
+                            <div class="alert alert-info" role="alert"
+                                 invisible="not override_company">
+                                <strong>Override Active:</strong> The company list above will
+                                <strong>replace</strong> (not merge with) the profile's company list
+                                for this user.
+                            </div>
+                        </page>
+
+                        <!-- Module Override -->
+                        <page string="Module Override" name="module_override">
+                            <group>
+                                <field name="override_modules"/>
+                            </group>
+                            <field name="module_restriction_ids" nolabel="1"
+                                   invisible="not override_modules">
+                                <list editable="bottom">
+                                    <field name="module_id" options="{'no_create': True}"/>
+                                    <field name="model_ids" widget="many2many_tags" readonly="1"
+                                           optional="hide"/>
+                                </list>
+                            </field>
+                            <div class="alert alert-info" role="alert"
+                                 invisible="not override_modules">
+                                <strong>Override Active:</strong> The module restrictions above will
+                                <strong>replace</strong> the profile's module restrictions for this user.
+                            </div>
+                        </page>
+
+                        <!-- Menu Override -->
+                        <page string="Menu Override" name="menu_override">
+                            <group>
+                                <field name="override_menus"/>
+                            </group>
+                            <field name="menu_restriction_ids" nolabel="1"
+                                   invisible="not override_menus">
+                                <list editable="bottom">
+                                    <field name="menu_id" options="{'no_create': True}"/>
+                                    <field name="restriction_type"/>
+                                    <field name="menu_complete_name" optional="show"/>
+                                </list>
+                            </field>
+                            <div class="alert alert-info" role="alert"
+                                 invisible="not override_menus">
+                                <strong>Override Active:</strong> The menu restrictions above will
+                                <strong>replace</strong> the profile's menu restrictions for this user.
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==================== LIST VIEW ==================== -->
+    <record id="view_fsz_user_restriction_override_list" model="ir.ui.view">
+        <field name="name">fsz.user.restriction.override.list</field>
+        <field name="model">fsz.user.restriction.override</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="user_id"/>
+                <field name="override_company"/>
+                <field name="override_modules"/>
+                <field name="override_menus"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==================== SEARCH VIEW ==================== -->
+    <record id="view_fsz_user_restriction_override_search" model="ir.ui.view">
+        <field name="name">fsz.user.restriction.override.search</field>
+        <field name="model">fsz.user.restriction.override</field>
+        <field name="arch" type="xml">
+            <search string="User Overrides">
+                <field name="user_id"/>
+                <filter name="has_company_override" string="Company Override"
+                        domain="[('override_company', '=', True)]"/>
+                <filter name="has_module_override" string="Module Override"
+                        domain="[('override_modules', '=', True)]"/>
+                <filter name="has_menu_override" string="Menu Override"
+                        domain="[('override_menus', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== ACTION ==================== -->
+    <record id="action_fsz_user_restriction_override" model="ir.actions.act_window">
+        <field name="name">User Overrides</field>
+        <field name="res_model">fsz.user.restriction.override</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fsz_user_restriction_override_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a User Override
+            </p>
+            <p>
+                User Overrides allow individual users to have custom restrictions
+                that take precedence over their assigned profile.
+            </p>
+        </field>
+    </record>
+
+</odoo>

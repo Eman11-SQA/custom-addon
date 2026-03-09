@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_guarantee" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.guarantee</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Add Guarantee Deposit block after the last account block -->
+            <xpath expr="//app[@name='account']//block[@id='quick_edit_mode']" position="after">
+                <block title="Guarantee Deposit" name="guarantee_deposit_settings">
+
+                    <setting string="Guarantee Rate"
+                             help="Percentage of credit limit required as guarantee deposit.">
+                        <field name="guarantee_rate"/>
+                        <span class="text-muted ms-1">% of credit limit</span>
+                    </setting>
+
+                    <setting string="Default Collection Rate"
+                             help="Default monthly instalment rate as a percentage of the required guarantee.">
+                        <field name="collection_rate"/>
+                        <span class="text-muted ms-1">% per month</span>
+                    </setting>
+
+                    <setting string="Apply Threshold"
+                             help="Minimum guarantee balance (% of credit limit) required before applying to receivables.">
+                        <field name="apply_threshold"/>
+                        <span class="text-muted ms-1">% of credit limit</span>
+                    </setting>
+
+                    <setting string="Post-Release Lock Threshold"
+                             help="If guarantee balance drops below this % of credit limit after a release, the limit is locked.">
+                        <field name="post_release_lock_threshold"/>
+                        <span class="text-muted ms-1">% of credit limit</span>
+                    </setting>
+
+                    <setting string="Consecutive Miss Lock"
+                             help="Number of consecutive missed instalments that triggers an automatic credit lock.">
+                        <field name="consecutive_miss_lock"/>
+                        <span class="text-muted ms-1">consecutive misses</span>
+                    </setting>
+
+                    <setting string="Grace Period"
+                             help="Number of days after a missed instalment before it is escalated to overdue.">
+                        <field name="grace_period_days"/>
+                        <span class="text-muted ms-1">days</span>
+                    </setting>
+
+                    <setting string="CM Approval Ceiling"
+                             help="Limit increases below this % shortfall are approved by the Credit Manager only; above it requires CFO.">
+                        <field name="cm_approval_ceiling"/>
+                        <span class="text-muted ms-1">%</span>
+                    </setting>
+
+                    <setting string="Guarantee Deposit Account"
+                             help="Liability account used to record guarantee deposit collections.">
+                        <field name="guarantee_deposit_account_id"
+                               domain="[('account_type', '=', 'liability_current')]"/>
+                    </setting>
+
+                    <setting string="Guarantee Journal"
+                             help="Journal used for guarantee deposit invoice entries.">
+                        <field name="guarantee_journal_id"
+                               domain="[('type', 'in', ['general', 'bank'])]"/>
+                    </setting>
+
+                    <setting string="SMS Reminders"
+                             help="Send SMS reminders to customers before instalment due dates.">
+                        <field name="guarantee_enable_sms"/>
+                        <div invisible="not guarantee_enable_sms" class="content-group mt8">
+                            <label for="guarantee_sms_reminder_days"/>
+                            <field name="guarantee_sms_reminder_days"/>
+                            <span class="text-muted ms-1">days before due</span>
+                        </div>
+                    </setting>
+
+                    <setting string="Responsible Credit Manager"
+                             help="User who receives limit-increase approval notifications.">
+                        <field name="guarantee_credit_manager_id"/>
+                    </setting>
+
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         PORTAL HOME — Add Guarantee entry
+    ══════════════════════════════════════════════════════════════════ -->
+    <template id="portal_my_home_guarantee" inherit_id="portal.portal_my_home"
+              name="Show Guarantees">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Guarantee Deposits</t>
+                <t t-set="url">/my/guarantee</t>
+                <t t-set="count" t-value="guarantee_count"/>
+                <t t-set="placeholder_count">guarantee_count</t>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         PORTAL — My Guarantees List
+    ══════════════════════════════════════════════════════════════════ -->
+    <template id="portal_my_guarantees" name="My Guarantee Deposits">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Guarantee Deposits</t>
+            </t>
+
+            <t t-if="not guarantees">
+                <div class="alert alert-info">
+                    No guarantee deposit requests found.
+                </div>
+            </t>
+
+            <t t-if="guarantees">
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table table-hover o_portal_my_doc_table mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Type</th>
+                                    <th>Required</th>
+                                    <th>Collected</th>
+                                    <th>Shortfall</th>
+                                    <th>Progress</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="guarantees" t-as="guarantee">
+                                    <tr>
+                                        <td>
+                                            <a t-attf-href="/my/guarantee/#{guarantee.id}">
+                                                <t t-esc="guarantee.name"/>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <t t-if="guarantee.trigger == 'initial'">Initial Setup</t>
+                                            <t t-else="">Limit Increase</t>
+                                        </td>
+                                        <td>
+                                            <t t-esc="guarantee.currency_id.symbol"/>
+                                            <t t-esc="'{:,.0f}'.format(guarantee.required_amount)"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="guarantee.currency_id.symbol"/>
+                                            <t t-esc="'{:,.0f}'.format(guarantee.collected_amount)"/>
+                                        </td>
+                                        <td>
+                                            <t t-if="guarantee.shortfall > 0" class="text-danger">
+                                                <t t-esc="guarantee.currency_id.symbol"/>
+                                                <t t-esc="'{:,.0f}'.format(guarantee.shortfall)"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="text-success">—</span>
+                                            </t>
+                                        </td>
+                                        <td style="min-width:120px">
+                                            <div class="progress" style="height:8px">
+                                                <div class="progress-bar bg-success"
+                                                     t-attf-style="width:#{min(guarantee.progress, 100):.0f}%"/>
+                                            </div>
+                                            <small><t t-esc="'{:.0f}'.format(guarantee.progress)"/>%</small>
+                                        </td>
+                                        <td>
+                                            <span t-if="guarantee.status == 'in_progress'"
+                                                  class="badge bg-warning text-dark">In Progress</span>
+                                            <span t-elif="guarantee.status == 'complete'"
+                                                  class="badge bg-success">Complete</span>
+                                            <span t-else=""
+                                                  class="badge bg-secondary">
+                                                <t t-esc="guarantee.status"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div t-if="pager" class="o_portal_pager text-center mt-3">
+                    <t t-call="portal.pager"/>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         PORTAL — Guarantee Detail Page
+    ══════════════════════════════════════════════════════════════════ -->
+    <template id="portal_guarantee_detail" name="Guarantee Deposit Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="o_portal_fullwidth_alert" t-value="True"/>
+
+            <!-- Breadcrumb -->
+            <t t-call="portal.record_layout">
+                <t t-set="card_header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            Guarantee Deposit — <t t-esc="guarantee.name"/>
+                        </h5>
+                        <span t-if="guarantee.status == 'in_progress'"
+                              class="badge bg-warning text-dark fs-6">In Progress</span>
+                        <span t-elif="guarantee.status == 'complete'"
+                              class="badge bg-success fs-6">Complete ✓</span>
+                    </div>
+                </t>
+
+                <t t-set="card_body">
+                    <!-- Summary -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted text-uppercase small mb-2">Guarantee Summary</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td class="text-muted" style="width:55%">Credit Limit</td>
+                                    <td class="fw-bold">
+                                        <t t-esc="guarantee.currency_id.symbol"/>
+                                        <t t-esc="'{:,.0f}'.format(guarantee.partner_id.credit_limit_amount)"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Guarantee Required</td>
+                                    <td class="fw-bold">
+                                        <t t-esc="guarantee.currency_id.symbol"/>
+                                        <t t-esc="'{:,.0f}'.format(guarantee.required_amount)"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Guarantee Paid</td>
+                                    <td class="fw-bold text-success">
+                                        <t t-esc="guarantee.currency_id.symbol"/>
+                                        <t t-esc="'{:,.0f}'.format(guarantee.collected_amount)"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Remaining</td>
+                                    <td t-attf-class="fw-bold #{guarantee.shortfall > 0 and 'text-danger' or 'text-success'}">
+                                        <t t-if="guarantee.shortfall > 0">
+                                            <t t-esc="guarantee.currency_id.symbol"/>
+                                            <t t-esc="'{:,.0f}'.format(guarantee.shortfall)"/>
+                                        </t>
+                                        <t t-else="">Fully Paid ✓</t>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted text-uppercase small mb-2">Progress</h6>
+                            <div class="progress mb-2" style="height:20px">
+                                <div class="progress-bar bg-success"
+                                     t-attf-style="width:#{min(guarantee.progress, 100):.0f}%"
+                                     t-attf-aria-valuenow="#{guarantee.progress:.0f}"
+                                     aria-valuemin="0" aria-valuemax="100">
+                                    <t t-esc="'{:.0f}'.format(guarantee.progress)"/>%
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                <t t-esc="'{:,.0f}'.format(guarantee.collected_amount)"/> of
+                                <t t-esc="'{:,.0f}'.format(guarantee.required_amount)"/> collected
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Installment Schedule -->
+                    <h6 class="text-muted text-uppercase small mb-2">Installment Schedule</h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Due Date</th>
+                                    <th>Amount</th>
+                                    <th>Received</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="installments" t-as="inst">
+                                    <tr t-attf-class="#{inst.status == 'overdue' and 'table-danger' or inst.status == 'grace' and 'table-warning' or inst.status == 'received' and 'table-success' or ''}">
+                                        <td><t t-esc="inst.sequence"/></td>
+                                        <td>
+                                            <t t-esc="inst.planned_date and inst.planned_date.strftime('%d %b %Y') or ''"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="inst.currency_id.symbol"/>
+                                            <t t-esc="'{:,.0f}'.format(inst.planned_amount)"/>
+                                        </td>
+                                        <td>
+                                            <t t-if="inst.received_amount > 0">
+                                                <t t-esc="inst.currency_id.symbol"/>
+                                                <t t-esc="'{:,.0f}'.format(inst.received_amount)"/>
+                                            </t>
+                                            <t t-else="">—</t>
+                                        </td>
+                                        <td>
+                                            <span t-if="inst.status == 'received'"
+                                                  class="badge bg-success">✓ Received</span>
+                                            <span t-elif="inst.status == 'overdue'"
+                                                  class="badge bg-danger">Overdue</span>
+                                            <span t-elif="inst.status == 'grace'"
+                                                  class="badge bg-warning text-dark">Grace Period</span>
+                                            <span t-elif="inst.status == 'partial'"
+                                                  class="badge bg-secondary">Partial</span>
+                                            <span t-else=""
+                                                  class="badge bg-info">Upcoming</span>
+                                        </td>
+                                        <td>
+                                            <t t-if="inst.invoice_id and inst.invoice_id.state == 'posted'">
+                                                <a t-attf-href="/my/invoices/#{inst.invoice_id.id}"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    View Invoice
+                                                </a>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Certificate download (when complete) -->
+                    <div t-if="guarantee.status == 'complete'" class="mt-3 text-center">
+                        <a t-attf-href="/report/pdf/guarantee_deposit_management.guarantee_certificate_document/#{guarantee.id}"
+                           class="btn btn-success" target="_blank">
+                            <i class="fa fa-download me-1"/>
+                            Download Guarantee Certificate
+                        </a>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

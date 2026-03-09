@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_shift_schedule" model="ir.ui.view">
+        <field name="name">hr.employee.form.inherit.shift.schedule</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='hr_settings']" position="after">
+                <page string="Weekly Shift Schedule">
+                    <group>
+                        <p class="o_form_label_help text-muted" invisible="shift_day_ids">
+                            Assign a shift for each day. Leave blank for <b>Off Day</b>.
+                        </p>
+
+                        <!-- Button ko right align + better spacing (CHANGE: margin badha diya) -->
+                        <div style="text-align: right; margin: 20px 0 25px 0; padding: 8px; clear: both;">
+                            <button name="action_initialize_shifts"
+                                    string="weekly schedule"
+                                    type="object"
+                                    class="oe_highlight btn-primary"
+                                    invisible="shift_day_ids"/>
+                        </div>
+
+                        <field name="shift_day_ids" nolabel="1" context="{'default_employee_id': id}">
+                            <list editable="bottom" create="false" delete="false" class="o_list_view o_list_table o_nocontent o_list_no_group">
+                                <field name="dayofweek" readonly="1" width="240px" options="{'force_visible': true, 'text_align': 'left'}"/>
+                                <field name="shift_display" readonly="1" width="480px" options="{'force_visible': true}"/>
+                            </list>
+
+                            <form>
+                                <group>
+                                    <field name="dayofweek" readonly="1"/>
+                                    <field name="shift_id" domain="[('company_id', 'in', [False, parent.company_id])]"/>
+                                </group>
+                            </form>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

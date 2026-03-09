@@ -1,0 +1,146 @@
+<odoo>
+    <template id="crm_dashboard_template" name="CRM Dashboard">
+        <t t-call="website.layout">
+            <div class="container mt16">
+                <h1>CRM Dashboard</h1>
+
+                <!-- ================= MAIN ROW: CARDS + BAR CHART ================= -->
+                <div class="row mt16">
+
+                    <!-- Cards Column -->
+                    <div class="col-md-4 d-flex flex-column gap-3">
+
+                        <!-- Total Leads Card -->
+                        <div class="card text-center card-hover"
+                             style="background-color:#4caf50; color:white;">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Leads</h5>
+                                <p class="card-text">
+                                    <t t-esc="total_leads"/>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Platform Cards -->
+                        <t t-foreach="platform_data.items()" t-as="item">
+                            <div class="card text-center card-hover"
+                                 style="background-color:#ffe4b5;">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <t t-esc="item[0]"/>
+                                    </h5>
+                                    <p class="card-text">
+                                        <t t-esc="item[1]"/>
+                                    </p>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <!-- Bar Chart Column -->
+                    <div class="col-md-8">
+                        <canvas id="stageChart" style="height:400px;"></canvas>
+                    </div>
+
+                </div>
+
+                <!-- ================= PIE CHART (CENTER & BIGGER) ================= -->
+                <div class="mt32 d-flex flex-column align-items-center justify-content-center">
+                    <h4>Leads Distribution (Pie)</h4>
+                    <canvas id="stagePieChart" width="320" height="320"></canvas>
+                </div>
+
+                <!-- ================= CARD HOVER STYLE ================= -->
+                <style>
+                    .card-hover {
+                        cursor: pointer;
+                        transition: transform 0.2s, box-shadow 0.2s;
+                    }
+                    .card-hover:hover {
+                        transform: translateY(-5px);
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+                    }
+                </style>
+
+                <!-- ================= CHART.JS ================= -->
+                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                <script type="text/javascript">
+                    document.addEventListener('DOMContentLoaded', function () {
+
+                        var stageData = <t t-raw="stage_data_json"/>;
+                        var labels = Object.keys(stageData);
+                        var values = Object.values(stageData);
+
+                        /* ---------- BAR CHART ---------- */
+                        var barCtx = document.getElementById('stageChart').getContext('2d');
+                        var barColors = labels.map(() => 'rgba(54, 162, 235, 0.5)');
+
+                        var barChart = new Chart(barCtx, {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: 'Leads by Stage',
+                                    data: values,
+                                    backgroundColor: barColors,
+                                    borderColor: 'rgba(54, 162, 235, 1)',
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        precision: 0
+                                    }
+                                }
+                            }
+                        });
+
+                        /* Card click → bar highlight */
+                        var cards = document.querySelectorAll('.card-hover');
+                        cards.forEach(function(card, index){
+                            card.addEventListener('click', function(){
+                                barChart.data.datasets[0].backgroundColor =
+                                    labels.map(() => 'rgba(54, 162, 235, 0.5)');
+                                if(index > 0){
+                                    barChart.data.datasets[0].backgroundColor[index - 1] =
+                                        'rgba(255, 99, 132, 0.7)';
+                                }
+                                barChart.update();
+                            });
+                        });
+
+                        /* ---------- PIE CHART ---------- */
+                        var pieCtx = document.getElementById('stagePieChart').getContext('2d');
+                        var pieColors = labels.map(() =>
+                            'hsl(' + Math.floor(Math.random() * 360) + ',70%,60%)'
+                        );
+
+                        new Chart(pieCtx, {
+                            type: 'pie',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    data: values,
+                                    backgroundColor: pieColors
+                                }]
+                            },
+                            options: {
+                                responsive: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom'
+                                    }
+                                }
+                            }
+                        });
+
+                    });
+                </script>
+            </div>
+        </t>
+    </template>
+</odoo>

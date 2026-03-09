@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Restriction Administrator Group -->
+    <record id="group_restriction_admin" model="res.groups">
+        <field name="name">Restriction Administrator</field>
+        <field name="comment">Full CRUD access to all FSZ User Restriction models.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+</odoo>

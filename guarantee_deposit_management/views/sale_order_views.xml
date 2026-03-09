@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SALE ORDER — Extend with Credit Override Fields
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_sale_order_form_guarantee" model="ir.ui.view">
+        <field name="name">sale.order.form.guarantee</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Credit Check Warning Banner (before order lines) -->
+            <xpath expr="//field[@name='order_line']" position="before">
+                <div class="alert alert-danger" role="alert"
+                     invisible="credit_check_passed or credit_override">
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-exclamation-triangle me-2"/>
+                        <div>
+                            <strong>Credit Check Failed</strong><br/>
+                            <field name="credit_check_message" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-warning" role="alert"
+                     invisible="not credit_override">
+                    <i class="fa fa-unlock me-2"/>
+                    <strong>Credit Override Active</strong>
+                    — Overridden by <field name="credit_override_by" readonly="1" nolabel="1"/>
+                    on <field name="credit_override_date" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+
+            <!-- Credit Override Section inside Other Info tab -->
+            <xpath expr="//page[@name='other_information']" position="inside">
+                <separator string="Guarantee Credit Override"
+                           groups="guarantee_deposit_management.group_guarantee_credit_manager"
+                           invisible="not partner_id"/>
+                <group groups="guarantee_deposit_management.group_guarantee_credit_manager"
+                       invisible="not partner_id">
+                    <field name="credit_check_passed" readonly="1"/>
+                    <field name="credit_override"/>
+                    <field name="credit_override_reason"
+                           invisible="not credit_override"
+                           required="credit_override"/>
+                    <field name="credit_override_by" readonly="1"
+                           invisible="not credit_override"/>
+                    <field name="credit_override_date" readonly="1"
+                           invisible="not credit_override"/>
+                </group>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

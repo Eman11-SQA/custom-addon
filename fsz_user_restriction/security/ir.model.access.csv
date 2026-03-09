@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fsz_restriction_profile_admin,fsz.restriction.profile.admin,model_fsz_restriction_profile,group_restriction_admin,1,1,1,1
+access_fsz_restriction_module_line_admin,fsz.restriction.module.line.admin,model_fsz_restriction_module_line,group_restriction_admin,1,1,1,1
+access_fsz_restriction_menu_line_admin,fsz.restriction.menu.line.admin,model_fsz_restriction_menu_line,group_restriction_admin,1,1,1,1
+access_fsz_user_restriction_override_admin,fsz.user.restriction.override.admin,model_fsz_user_restriction_override,group_restriction_admin,1,1,1,1
+access_fsz_restriction_audit_log_admin,fsz.restriction.audit.log.admin,model_fsz_restriction_audit_log,group_restriction_admin,1,0,0,0
+access_fsz_assign_profile_wizard_admin,fsz.assign.profile.wizard.admin,model_fsz_assign_profile_wizard,group_restriction_admin,1,1,1,1

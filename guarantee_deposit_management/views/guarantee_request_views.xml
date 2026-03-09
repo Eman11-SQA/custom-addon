@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE REQUEST — Form View
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_request_form" model="ir.ui.view">
+        <field name="name">guarantee.request.form</field>
+        <field name="model">guarantee.request</field>
+        <field name="arch" type="xml">
+            <form string="Guarantee Request">
+                <header>
+                    <button name="action_generate_installments"
+                            string="Generate Installments"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="status != 'draft' or bool(installment_ids)"/>
+                    <button name="action_confirm"
+                            string="Confirm"
+                            type="object"
+                            class="btn-primary"
+                            invisible="status != 'draft' or not installment_ids"/>
+                    <button name="action_mark_complete"
+                            string="Mark Complete"
+                            type="object"
+                            class="btn-success"
+                            invisible="status != 'in_progress'"
+                            groups="guarantee_deposit_management.group_guarantee_credit_manager"/>
+                    <button name="action_cancel"
+                            string="Cancel"
+                            type="object"
+                            class="btn-danger"
+                            invisible="status in ('complete', 'cancelled')"
+                            groups="guarantee_deposit_management.group_guarantee_credit_manager"/>
+                    <button name="action_reset_to_draft"
+                            string="Reset to Draft"
+                            type="object"
+                            invisible="status not in ('cancelled',)"
+                            groups="guarantee_deposit_management.group_guarantee_credit_manager"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="draft,in_progress,complete"/>
+                </header>
+
+                <sheet>
+                    <!-- Progress Banner -->
+                    <div class="alert alert-info" role="alert"
+                         invisible="status != 'in_progress'">
+                        <strong>Collection Progress: </strong>
+                        <field name="collected_amount" widget="monetary" readonly="1"/>
+                        of
+                        <field name="required_amount" widget="monetary" readonly="1"/>
+                        (<field name="progress" widget="percentage" readonly="1"/>)
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Request Details">
+                            <field name="partner_id"
+                                   domain="[('is_partner_credit', '=', True)]"
+                                   readonly="status != 'draft'"/>
+                            <field name="trigger"
+                                   readonly="status != 'draft'"/>
+                            <field name="guarantor_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Amounts">
+                            <field name="required_amount" widget="monetary"
+                                   readonly="status != 'draft'"/>
+                            <field name="collected_amount" widget="monetary" readonly="1"/>
+                            <field name="shortfall" widget="monetary" readonly="1"/>
+                            <field name="previous_limit" widget="monetary"
+                                   invisible="trigger != 'limit_increase'"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Collection Plan">
+                            <field name="collection_rate"
+                                   readonly="status != 'draft'"/>
+                            <field name="num_installments" readonly="1"/>
+                            <field name="start_date"
+                                   readonly="status != 'draft'"/>
+                        </group>
+                        <group string="Linked">
+                            <field name="limit_increase_request_id" readonly="1"
+                                   invisible="trigger != 'limit_increase'"/>
+                        </group>
+                    </group>
+
+                    <!-- Installments Tab -->
+                    <notebook>
+                        <page string="Installment Schedule" name="installments">
+                            <field name="installment_ids"
+                                   readonly="status not in ('draft',)">
+                                <list editable="bottom"
+                                      decoration-success="status == 'received'"
+                                      decoration-warning="status == 'grace'"
+                                      decoration-danger="status == 'overdue'"
+                                      decoration-info="status == 'pending'"
+                                      decoration-muted="status == 'partial'">
+                                    <field name="sequence" string="#"/>
+                                    <field name="planned_date"/>
+                                    <field name="planned_amount" widget="monetary"/>
+                                    <field name="received_amount" widget="monetary"/>
+                                    <field name="remaining_amount" widget="monetary" readonly="1"/>
+                                    <field name="days_overdue" readonly="1"
+                                           optional="show"/>
+                                    <field name="status" widget="badge"
+                                           decoration-success="status == 'received'"
+                                           decoration-warning="status == 'grace'"
+                                           decoration-danger="status == 'overdue'"
+                                           decoration-info="status == 'pending'"
+                                           decoration-muted="status == 'partial'"/>
+                                    <field name="invoice_id" optional="show"/>
+                                    <field name="payment_id" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_mark_received"
+                                            type="object"
+                                            icon="fa-check"
+                                            title="Mark as Received"
+                                            invisible="status == 'received'"
+                                            groups="guarantee_deposit_management.group_guarantee_accountant"/>
+                                    <button name="action_view_invoice"
+                                            type="object"
+                                            icon="fa-file-text-o"
+                                            title="View Invoice"
+                                            invisible="not invoice_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE REQUEST — List View
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_request_list" model="ir.ui.view">
+        <field name="name">guarantee.request.list</field>
+        <field name="model">guarantee.request</field>
+        <field name="arch" type="xml">
+            <list string="Guarantee Requests"
+                  decoration-success="status == 'complete'"
+                  decoration-warning="status == 'in_progress'"
+                  decoration-muted="status == 'cancelled'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="trigger"/>
+                <field name="required_amount" widget="monetary"/>
+                <field name="collected_amount" widget="monetary"/>
+                <field name="shortfall" widget="monetary"/>
+                <field name="progress" widget="percentage"/>
+                <field name="num_installments" optional="hide"/>
+                <field name="start_date" optional="hide"/>
+                <field name="guarantor_id" optional="hide"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'complete'"
+                       decoration-warning="status == 'in_progress'"
+                       decoration-danger="status == 'cancelled'"
+                       decoration-info="status == 'draft'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE REQUEST — Kanban View
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_request_kanban" model="ir.ui.view">
+        <field name="name">guarantee.request.kanban</field>
+        <field name="model">guarantee.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="required_amount"/>
+                <field name="collected_amount"/>
+                <field name="shortfall"/>
+                <field name="progress"/>
+                <field name="status"/>
+                <field name="currency_id"/>
+                <field name="guarantor_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="d-flex justify-content-between mb-1">
+                                <strong><field name="partner_id"/></strong>
+                                <field name="status" widget="badge"
+                                       decoration-success="status == 'complete'"
+                                       decoration-warning="status == 'in_progress'"
+                                       decoration-danger="status == 'cancelled'"
+                                       decoration-info="status == 'draft'"/>
+                            </div>
+                            <div class="text-muted small">
+                                <field name="name"/> — <field name="trigger"/>
+                            </div>
+                            <div class="mt-2">
+                                <div class="d-flex justify-content-between">
+                                    <span>Required:</span>
+                                    <strong><field name="required_amount" widget="monetary"/></strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Collected:</span>
+                                    <strong><field name="collected_amount" widget="monetary"/></strong>
+                                </div>
+                                <div class="d-flex justify-content-between text-danger"
+                                     t-if="record.shortfall.raw_value > 0">
+                                    <span>Shortfall:</span>
+                                    <strong><field name="shortfall" widget="monetary"/></strong>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success"
+                                         t-attf-style="width: #{Math.min(record.progress.raw_value, 100)}%"/>
+                                </div>
+                                <small class="text-muted"><field name="progress" widget="percentage"/></small>
+                            </div>
+                            <div class="mt-1 small text-muted" t-if="record.guarantor_id.raw_value">
+                                Guarantor: <field name="guarantor_id"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE REQUEST — Search View
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="view_guarantee_request_search" model="ir.ui.view">
+        <field name="name">guarantee.request.search</field>
+        <field name="model">guarantee.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Guarantee Requests">
+                <field name="name" string="Reference"/>
+                <field name="partner_id" string="Customer" domain="[('is_partner_credit', '=', True)]"/>
+                <field name="guarantor_id" string="Guarantor"/>
+                <separator/>
+                <filter string="Draft" name="draft" domain="[('status', '=', 'draft')]"/>
+                <filter string="In Progress" name="in_progress" domain="[('status', '=', 'in_progress')]"/>
+                <filter string="Complete" name="complete" domain="[('status', '=', 'complete')]"/>
+                <filter string="Cancelled" name="cancelled" domain="[('status', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Initial Setup" name="initial" domain="[('trigger', '=', 'initial')]"/>
+                <filter string="Limit Increase" name="limit_increase" domain="[('trigger', '=', 'limit_increase')]"/>
+                <separator/>
+                <filter string="Has Shortfall" name="has_shortfall" domain="[('shortfall', '>', 0)]"/>
+                <group>
+                    <filter string="Customer" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Trigger" name="group_trigger" context="{'group_by': 'trigger'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         GUARANTEE REQUEST — Window Action
+    ══════════════════════════════════════════════════════════════════ -->
+    <record id="action_guarantee_request" model="ir.actions.act_window">
+        <field name="name">Guarantee Requests</field>
+        <field name="res_model">guarantee.request</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_guarantee_request_search"/>
+        <field name="context">{'search_default_in_progress': 1}</field>
+    </record>
+
+</odoo>
