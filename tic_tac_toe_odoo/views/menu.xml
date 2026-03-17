@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_tic_tac_toe" model="ir.actions.client">
+        <field name="name">Tic Tac Toe</field>
+        <field name="tag">tic_tac_toe_game</field>
+        <field name="res_model">false</field>
+    </record>
+
+    <menuitem id="menu_tic_tac_toe"
+              name="Tic Tac Toe"
+              sequence="60"
+              action="action_tic_tac_toe"
+              web_icon="fa-dice"/>
+</odoo>

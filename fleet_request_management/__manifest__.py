@@ -1,13 +1,13 @@
 {
-    'name': 'Fleet Request Management',
+    'name': 'Fleet Request Minimal',
     'version': '1.0',
-    'summary': 'Fleet Request and Driver Assignment System',
-    'category': 'Fleet',
-    'author': 'Custom',
-    'depends': ['fleet','hr'],
+    'summary': 'Fleet Request with Map Select and Price',
+    'depends': ['fleet', 'mail'],
     'data': [
         'security/ir.model.access.csv',
         'views/fleet_request_views.xml',
+        'views/fleet_vehicle_views.xml',
+        
     ],
     'installable': True,
     'application': True,

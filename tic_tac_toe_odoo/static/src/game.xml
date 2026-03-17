@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tic_tac_toe_odoo.TicTacToe" owl="1">
+        <div class="container text-center py-5 bg-light rounded shadow">
+            <h1 class="mb-4 text-primary fw-bold">Tic Tac Toe</h1>
+
+            <div t-if="state.winner" class="alert alert-success fs-3 mb-4 shadow-sm">
+                <t t-if="state.winner === 'Draw'">It's a Draw! 🤝</t>
+                <t t-else="">Winner: <strong t-esc="state.winner"/> ! 🏆</t>
+            </div>
+
+            <div t-else="" class="mb-4 fs-4 fw-bold">
+                Current Turn: 
+                <span t-att-class="state.currentPlayer === 'X' ? 'text-danger' : 'text-primary'" 
+                      t-esc="state.currentPlayer"/>
+            </div>
+
+            <div class="board mx-auto mb-4"
+                 style="display:grid;grid-template-columns:repeat(3,120px);grid-gap:10px;max-width:390px;">
+                <t t-foreach="state.board" t-as="cell" t-index="i" t-key="i">
+                    <button class="btn btn-outline-secondary fs-1 fw-bold border border-3 rounded"
+                            style="height:120px;width:120px;font-size:4rem;"
+                            t-on-click="() => this.playMove(i)"
+                            t-att-disabled="cell || state.gameOver"
+                            t-att-class="cell === 'X' ? 'text-danger' : cell === 'O' ? 'text-primary' : ''">
+                        <t t-esc="cell || ''"/>
+                    </button>
+                </t>
+            </div>
+
+            <button class="btn btn-danger btn-lg px-5 py-3 fs-4 fw-bold shadow"
+                    t-on-click="() => this.resetGame()">
+                New Game
+            </button>
+        </div>
+    </t>
+</templates>

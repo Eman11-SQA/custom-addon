@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data>
+    <record id="fleet_vehicle_form_inherit_category_order" model="ir.ui.view">
+      <field name="name">fleet.vehicle.form.category.order</field>
+      <field name="model">fleet.vehicle</field>
+      <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+      <field name="arch" type="xml">
+        
+        <!-- Vehicle group ke andar fields ko rearrange karte hain -->
+        <xpath expr="//group[.//field[@name='order_date']]" position="inside">
+          <!-- Pehle existing category aur location fields hata kar fir sahi jagah insert karenge -->
+          <field name="category" position="replace"/>
+          <field name="location" position="replace"/>
+        </xpath>
+
+        <!-- Ab category ko order_date ke baad insert karte hain -->
+        <xpath expr="//field[@name='order_date']" position="after">
+          <field name="category"/>
+        </xpath>
+
+        
+        <xpath expr="//field[@name='category']" position="after">
+          <field name="luggage_required"/>
+          <field name="luggage_weight" invisible="not luggage_required"/>
+        </xpath>
+
+      </field>
+    </record>
+  </data>
+</odoo>

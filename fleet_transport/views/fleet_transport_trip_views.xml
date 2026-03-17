@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.REQUEST.TRIP — List View
+    ============================================================ -->
+    <record id="fleet_transport_trip_view_list" model="ir.ui.view">
+        <field name="name">fleet.transport.request.trip.list</field>
+        <field name="model">fleet.transport.request.trip</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'"
+                  decoration-warning="state in ('confirmed', 'driver_accepted')"
+                  decoration-success="state == 'in_progress'"
+                  decoration-muted="state in ('completed', 'cancelled', 'driver_rejected')">
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="scheduled_datetime"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <field name="driver_response" widget="badge"/>
+                <field name="actual_distance" optional="show"/>
+                <field name="final_fare" optional="show"/>
+                <field name="is_settled" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.REQUEST.TRIP — Search View
+    ============================================================ -->
+    <record id="fleet_transport_trip_view_search" model="ir.ui.view">
+        <field name="name">fleet.transport.request.trip.search</field>
+        <field name="model">fleet.transport.request.trip</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Trip Reference"/>
+                <field name="request_id"/>
+                <field name="driver_id"/>
+                <field name="vehicle_id"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state','=','confirmed')]"/>
+                <filter name="in_progress" string="In Progress" domain="[('state','=','in_progress')]"/>
+                <filter name="completed" string="Completed" domain="[('state','=','completed')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state','=','cancelled')]"/>
+                <separator/>
+                <filter name="not_settled" string="Unsettled (Completed)" domain="[('is_settled','=',False),('state','=','completed')]"/>
+                <filter name="settled" string="Settled" domain="[('is_settled','=',True)]"/>
+                <separator/>
+                <filter name="driver_rejected" string="Driver Rejected" domain="[('driver_response','=','rejected')]"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_driver" string="Driver" context="{'group_by': 'driver_id'}"/>
+                    <filter name="by_vehicle" string="Vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter name="by_request" string="Request" context="{'group_by': 'request_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.REQUEST.TRIP — Form View
+    ============================================================ -->
+    <record id="fleet_transport_trip_view_form" model="ir.ui.view">
+        <field name="name">fleet.transport.request.trip.form</field>
+        <field name="model">fleet.transport.request.trip</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_mark_driver_accepted" string="Driver Accepted" type="object"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_mark_driver_rejected" string="Driver Rejected" type="object"
+                            class="btn-danger"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_start" string="Start Trip" type="object"
+                            class="btn-primary"
+                            invisible="state not in ('confirmed', 'driver_accepted')"/>
+                    <button name="action_complete" string="Complete Trip" type="object"
+                            class="btn-success"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            class="btn-danger"
+                            invisible="state in ('completed', 'cancelled')"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object"
+                            groups="fleet.fleet_group_manager"
+                            invisible="state not in ('cancelled', 'driver_rejected')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,driver_accepted,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Trip Info">
+                            <field name="request_id" readonly="1"/>
+                            <field name="sequence" readonly="1"/>
+                            <field name="trip_version" readonly="1"/>
+                            <field name="vehicle_sequence" readonly="1"/>
+                            <field name="scheduled_datetime" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="vehicle_id" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="driver_id" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="allocation_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Driver Response"
+                           invisible="driver_response == 'pending' and state == 'draft'">
+                        <field name="driver_response" readonly="1"/>
+                        <field name="driver_response_date" readonly="1"/>
+                        <field name="driver_rejection_reason" readonly="1"
+                               invisible="driver_response != 'rejected'"/>
+                    </group>
+
+                    <notebook>
+                        <!-- TAB: Execution -->
+                        <page string="Execution" name="execution">
+                            <group>
+                                <group string="Departure">
+                                    <field name="actual_departure"
+                                           readonly="state not in ('in_progress', 'completed')"/>
+                                    <field name="departure_odometer"
+                                           readonly="state not in ('in_progress', 'completed')"/>
+                                </group>
+                                <group string="Arrival">
+                                    <field name="actual_arrival"
+                                           readonly="state != 'completed'"/>
+                                    <field name="arrival_odometer"
+                                           readonly="state != 'completed'"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="actual_distance" readonly="1"/>
+                                <field name="distance_source" readonly="1"/>
+                            </group>
+                        </page>
+
+                        <!-- TAB: Fare & Payout -->
+                        <page string="Fare &amp; Payout" name="fare">
+                            <group>
+                                <group string="Fare">
+                                    <field name="estimated_fare" readonly="1"/>
+                                    <field name="actual_fare" readonly="1"/>
+                                    <field name="surcharge_ids" widget="many2many_tags"
+                                           readonly="state not in ('in_progress', 'completed')"/>
+                                    <field name="total_surcharges" readonly="1"/>
+                                    <field name="final_fare" readonly="1"/>
+                                </group>
+                                <group string="Driver Payout">
+                                    <field name="driver_payout" readonly="1"/>
+                                    <field name="settlement_id" readonly="1"/>
+                                    <field name="is_settled" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- TAB: Version History -->
+                        <page string="Version History" name="version"
+                              invisible="trip_version == 1 and not child_trip_ids">
+                            <group invisible="trip_version == 1">
+                                <field name="parent_trip_id" readonly="1"/>
+                                <field name="override_reason" readonly="1"/>
+                                <field name="overridden_by" readonly="1"/>
+                                <field name="overridden_date" readonly="1"/>
+                            </group>
+                            <field name="child_trip_ids" readonly="1"
+                                   invisible="not child_trip_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="trip_version"/>
+                                    <field name="vehicle_id"/>
+                                    <field name="driver_id"/>
+                                    <field name="override_reason"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- TAB: Cancellation -->
+                        <page string="Cancellation" name="cancellation"
+                              invisible="state != 'cancelled'">
+                            <group>
+                                <field name="cancellation_reason" readonly="1"/>
+                                <field name="cancelled_by" readonly="1"/>
+                                <field name="cancelled_date" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Action
+    ============================================================ -->
+    <record id="fleet_transport_trip_action" model="ir.actions.act_window">
+        <field name="name">Transport Trips</field>
+        <field name="res_model">fleet.transport.request.trip</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No transport trips yet
+            </p>
+        </field>
+    </record>
+
+</odoo>

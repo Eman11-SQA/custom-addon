@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ============================================================
+         FLEET.VEHICLE.OWNERSHIP — List View
+    ============================================================ -->
+    <record id="fleet_vehicle_ownership_view_list" model="ir.ui.view">
+        <field name="name">fleet.vehicle.ownership.list</field>
+        <field name="model">fleet.vehicle.ownership</field>
+        <field name="arch" type="xml">
+            <list decoration-success="is_current"
+                  decoration-warning="lease_is_expiring_soon"
+                  decoration-muted="not is_current">
+                <field name="vehicle_id"/>
+                <field name="license_plate"/>
+                <field name="ownership_type"/>
+                <field name="owner_id" optional="show"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="is_current"/>
+                <field name="duration_days" optional="show"/>
+                <field name="lease_is_expiring_soon" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.VEHICLE.OWNERSHIP — Search View
+    ============================================================ -->
+    <record id="fleet_vehicle_ownership_view_search" model="ir.ui.view">
+        <field name="name">fleet.vehicle.ownership.search</field>
+        <field name="model">fleet.vehicle.ownership</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vehicle_id"/>
+                <field name="license_plate"/>
+                <field name="owner_id"/>
+                <filter name="current" string="Current" domain="[('is_current','=',True)]"/>
+                <filter name="historical" string="Historical" domain="[('is_current','=',False)]"/>
+                <separator/>
+                <filter name="company_owned" string="Company Owned" domain="[('ownership_type','=','company')]"/>
+                <filter name="driver_owned" string="Driver Owned" domain="[('ownership_type','=','driver')]"/>
+                <filter name="leased" string="Leased" domain="[('ownership_type','=','leased')]"/>
+                <separator/>
+                <filter name="expiring_soon" string="Lease Expiring Soon" domain="[('lease_is_expiring_soon','=',True)]"/>
+                <group>
+                    <filter name="by_vehicle" string="Vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter name="by_type" string="Ownership Type" context="{'group_by': 'ownership_type'}"/>
+                    <filter name="by_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.VEHICLE.OWNERSHIP — Form View
+    ============================================================ -->
+    <record id="fleet_vehicle_ownership_view_form" model="ir.ui.view">
+        <field name="name">fleet.vehicle.ownership.form</field>
+        <field name="model">fleet.vehicle.ownership</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_close_period" string="Close Period" type="object"
+                            class="btn-danger"
+                            groups="fleet.fleet_group_manager"
+                            invisible="not is_current"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Current"
+                            bg_color="bg-success"
+                            invisible="not is_current"/>
+                    <widget name="web_ribbon" title="Lease Expiring Soon"
+                            bg_color="bg-warning"
+                            invisible="not lease_is_expiring_soon or not is_current"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Vehicle">
+                            <field name="vehicle_id"/>
+                            <field name="license_plate"/>
+                            <field name="ownership_type"/>
+                            <field name="owner_id"
+                                   invisible="ownership_type == 'company'"/>
+                        </group>
+                        <group string="Period">
+                            <field name="start_date"/>
+                            <field name="end_date" readonly="1"/>
+                            <field name="is_current" readonly="1"/>
+                            <field name="duration_days" readonly="1"/>
+                            <field name="company_id"/>
+                            <field name="currency_id"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- Lease Details -->
+                        <page string="Lease Details" name="lease"
+                              invisible="ownership_type != 'leased'">
+                            <group>
+                                <field name="lease_start_date"/>
+                                <field name="lease_end_date"/>
+                                <field name="lease_monthly_cost"/>
+                                <field name="lease_is_expiring_soon" readonly="1"/>
+                            </group>
+                        </page>
+
+                        <!-- Handover -->
+                        <page string="Handover" name="handover"
+                              invisible="is_current">
+                            <group>
+                                <field name="handover_reason" readonly="1"/>
+                                <field name="handover_remarks" readonly="1"/>
+                                <field name="closed_by" readonly="1"/>
+                                <field name="closed_date" readonly="1"/>
+                            </group>
+                        </page>
+
+                        <!-- Statistics -->
+                        <page string="Statistics" name="stats">
+                            <group>
+                                <field name="odometer_count" readonly="1"/>
+                                <field name="trip_count" readonly="1"/>
+                                <field name="service_count" readonly="1"/>
+                                <field name="total_distance" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Action
+    ============================================================ -->
+    <record id="fleet_vehicle_ownership_action" model="ir.actions.act_window">
+        <field name="name">Vehicle Ownership</field>
+        <field name="res_model">fleet.vehicle.ownership</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No vehicle ownership records yet
+            </p>
+        </field>
+    </record>
+
+</odoo>

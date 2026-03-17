@@ -1,16 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
+
     <!-- List View -->
     <record id="fleet_request_list_view" model="ir.ui.view">
         <field name="name">fleet.request.list</field>
         <field name="model">fleet.request</field>
         <field name="arch" type="xml">
             <list string="Fleet Requests">
+                <!-- Vehicle Category added in list view -->
+                <field name="vehicle_category"/> <!-- Added vehicle_category field -->
+                
                 <field name="pickup_location"/>
                 <field name="drop_location"/>
                 <field name="vehicle_id"/>
                 <field name="requester_id"/>
                 <field name="driver_id"/>
+                <field name="estimated_distance_km"/>
+                <field name="estimated_price"/>
                 <field name="state"/>
             </list>
         </field>
@@ -22,34 +28,68 @@
         <field name="model">fleet.request</field>
         <field name="arch" type="xml">
             <form string="Fleet Request">
+
                 <header>
-                    <!-- Submit button: visible only in draft -->
-                    <button name="action_submit" type="object" string="Submit"
-                            class="btn-primary"
+                    <button name="action_submit"
+                            type="object"
+                            string="Submit"
+                            class="oe_highlight"
                             invisible="state != 'draft'"/>
 
-                    <!-- Approve button: visible only in submitted -->
-                    <button name="action_approve" type="object" string="Approve"
+                    <button name="action_approve"
+                            type="object"
+                            string="Approve"
                             class="btn-success"
                             invisible="state != 'submitted'"/>
 
-                    <!-- Reject button: visible only in submitted -->
-                    <button name="action_reject" type="object" string="Reject"
+                    <button name="action_reject"
+                            type="object"
+                            string="Reject"
                             class="btn-danger"
                             invisible="state != 'submitted'"/>
 
-                    <!-- Status bar to show current state -->
-                    <field name="state" widget="statusbar"/>
-            </header>
+                    <field name="state" widget="statusbar" clickable="True"/>
+                </header>
+
                 <sheet>
-                    <group>
-                        <field name="pickup_location" required="true"/>
-                        <field name="drop_location" required="true"/>
-                        <field name="vehicle_id" required="true"/>
-                        <field name="requester_id"/>
-                        <field name="driver_id"/>
+                        <group string="Trip Details" col="2">
+
+                            <field name="pickup_location"/>
+                            <field name="drop_location"/>
+
+                            <field name="vehicle_category"/>
+                            <field name="vehicle_id" domain="[('category','=',vehicle_category)]"/>
+
+                            <field name="requester_id"/>
+                            <field name="driver_id"/>
+
+                        </group>
+
+                        <group string="Luggage Information">
+
+                            <field name="luggage_required"/>
+                            <!-- <field name="luggage_capacity" readonly="1"/> -->
+                            <field name="luggage_weight" invisible="luggage_required == False"/>
+
+                        </group>
+
+                    <group string="Fare Estimation" col="4">
+
+                        <field name="estimated_distance_km" readonly="1"/>
+
+                        <field name="estimated_price"
+                               widget="monetary"
+                               options="{'currency_field': 'currency_id'}"
+                               readonly="1"/>
+
+                       
+
                     </group>
+
                 </sheet>
+
+                <chatter/>
+
             </form>
         </field>
     </record>
@@ -59,11 +99,16 @@
         <field name="name">Fleet Requests</field>
         <field name="res_model">fleet.request</field>
         <field name="view_mode">list,form</field>
-        <field name="view_id" ref="fleet_request_list_view"/>
     </record>
 
     <!-- Menu -->
-    <menuitem id="fleet_request_menu_root" name="Fleet Requests"/>
-    <menuitem id="fleet_request_menu" name="Fleet Requests" parent="fleet_request_menu_root" 
-              action="fleet_request_action"/>
+    <menuitem id="fleet_request_menu_root"
+              name="Fleet Requests"
+              sequence="10"/>
+
+    <menuitem id="fleet_request_menu"
+              name="All Requests"
+              parent="fleet_request_menu_root"
+              action="fleet_request_action"
+              sequence="1"/>
 </odoo>

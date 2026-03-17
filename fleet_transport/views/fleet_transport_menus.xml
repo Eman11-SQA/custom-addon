@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ============================================================
+         EXTEND FLEET MAIN MENU
+         parent: fleet.fleet_vehicles  (Fleet top-level)
+    ============================================================ -->
+
+    <!-- Transport Requests — sequence 20 (after the default Fleet vehicles at 0) -->
+    <menuitem id="fleet_transport_request_menu"
+              name="Transport Requests"
+              parent="fleet.fleet_vehicles"
+              action="fleet_transport_request_action"
+              sequence="20"
+              groups="fleet.fleet_group_user"/>
+
+    <!-- Transport Trips — sequence 30 -->
+    <menuitem id="fleet_transport_trip_menu"
+              name="Transport Trips"
+              parent="fleet.fleet_vehicles"
+              action="fleet_transport_trip_action"
+              sequence="30"
+              groups="fleet.fleet_group_user"/>
+
+    <!-- Agreements sub-menu — sequence 40 -->
+    <menuitem id="fleet_transport_agreements_menu"
+              name="Agreements"
+              parent="fleet.fleet_vehicles"
+              sequence="40"
+              groups="fleet.fleet_group_manager"/>
+
+    <menuitem id="fleet_transport_corporate_agreement_menu"
+              name="Corporate Agreements"
+              parent="fleet_transport_agreements_menu"
+              action="fleet_transport_agreement_action"
+              sequence="10"
+              groups="fleet.fleet_group_manager"/>
+
+    <menuitem id="fleet_transport_driver_agreement_menu"
+              name="Driver Agreements"
+              parent="fleet_transport_agreements_menu"
+              action="fleet_transport_driver_agreement_action"
+              sequence="20"
+              groups="fleet.fleet_group_manager"/>
+
+    <!-- Driver Settlements — sequence 50 -->
+    <menuitem id="fleet_transport_settlement_menu"
+              name="Driver Settlements"
+              parent="fleet.fleet_vehicles"
+              action="fleet_transport_driver_settlement_action"
+              sequence="50"
+              groups="fleet.fleet_group_manager"/>
+
+    <!-- ============================================================
+         EXTEND FLEET CONFIGURATION MENU
+         parent: fleet.fleet_configuration  (Fleet > Configuration)
+    ============================================================ -->
+
+    <!-- Transport config sub-group — sequence 40 (after Models=10, Services=20, Vehicle=30) -->
+    <menuitem id="fleet_transport_config_menu"
+              name="Transport"
+              parent="fleet.fleet_configuration"
+              sequence="40"
+              groups="fleet.fleet_group_manager"/>
+
+    <menuitem id="fleet_transport_fuel_price_menu"
+              name="Fuel Prices"
+              parent="fleet_transport_config_menu"
+              action="fleet_transport_fuel_price_action"
+              sequence="10"
+              groups="fleet.fleet_group_manager"/>
+
+    <menuitem id="fleet_transport_surcharge_config_menu"
+              name="Surcharges"
+              parent="fleet_transport_config_menu"
+              action="fleet_transport_surcharge_action"
+              sequence="20"
+              groups="fleet.fleet_group_manager"/>
+
+    <menuitem id="fleet_vehicle_ownership_config_menu"
+              name="Vehicle Ownership"
+              parent="fleet_transport_config_menu"
+              action="fleet_vehicle_ownership_action"
+              sequence="30"
+              groups="fleet.fleet_group_manager"/>
+
+</odoo>

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.AGREEMENT — List View
+    ============================================================ -->
+    <record id="fleet_transport_agreement_view_list" model="ir.ui.view">
+        <field name="name">fleet.transport.agreement.list</field>
+        <field name="model">fleet.transport.agreement</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'active' and not is_credit_exceeded"
+                  decoration-danger="is_credit_exceeded"
+                  decoration-muted="state in ('expired', 'terminated')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="agreement_type"/>
+                <field name="pricing_type"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="credit_limit"/>
+                <field name="current_balance"/>
+                <field name="is_credit_exceeded" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.AGREEMENT — Search View
+    ============================================================ -->
+    <record id="fleet_transport_agreement_view_search" model="ir.ui.view">
+        <field name="name">fleet.transport.agreement.search</field>
+        <field name="model">fleet.transport.agreement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Reference"/>
+                <field name="partner_id" string="Client"/>
+                <filter name="active_only" string="Active" domain="[('state','=','active')]"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="expired" string="Expired" domain="[('state','=','expired')]"/>
+                <filter name="terminated" string="Terminated" domain="[('state','=','terminated')]"/>
+                <separator/>
+                <filter name="credit_exceeded" string="Credit Exceeded" domain="[('is_credit_exceeded','=',True)]"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_type" string="Agreement Type" context="{'group_by': 'agreement_type'}"/>
+                    <filter name="by_partner" string="Client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_pricing" string="Pricing Type" context="{'group_by': 'pricing_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.AGREEMENT — Form View
+    ============================================================ -->
+    <record id="fleet_transport_agreement_view_form" model="ir.ui.view">
+        <field name="name">fleet.transport.agreement.form</field>
+        <field name="model">fleet.transport.agreement</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" string="Activate" type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_terminate" string="Terminate" type="object"
+                            class="btn-danger"
+                            groups="fleet.fleet_group_manager"
+                            invisible="state != 'active'"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object"
+                            groups="fleet.fleet_group_manager"
+                            invisible="state not in ('terminated',)"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,active,expired,terminated"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Credit Exceeded"
+                            bg_color="bg-danger"
+                            invisible="not is_credit_exceeded"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Agreement Info">
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="agreement_type" readonly="state != 'draft'"/>
+                            <field name="department_id"
+                                   invisible="agreement_type != 'internal'"
+                                   readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"/>
+                            <field name="currency_id" readonly="state != 'draft'"/>
+                            <field name="priority" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Validity">
+                            <field name="start_date" readonly="state != 'draft'"/>
+                            <field name="end_date" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- TAB: Service & Pricing -->
+                        <page string="Service &amp; Pricing" name="service">
+                            <group>
+                                <group string="Service">
+                                    <field name="service_type" readonly="state != 'draft'"/>
+                                    <field name="vehicle_category_id" readonly="state != 'draft'"/>
+                                    <field name="max_trips_per_cycle" readonly="state != 'draft'"/>
+                                </group>
+                                <group string="Pricing">
+                                    <field name="pricing_type" readonly="state != 'draft'"/>
+                                    <field name="fixed_rate_per_km"
+                                           invisible="pricing_type != 'fixed_rate'"
+                                           readonly="state != 'draft'"/>
+                                    <field name="discount_percentage"
+                                           invisible="pricing_type != 'discounted'"
+                                           readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- TAB: Billing & Credit -->
+                        <page string="Billing &amp; Credit" name="billing">
+                            <group>
+                                <group string="Billing Settings">
+                                    <field name="billing_cycle" readonly="state != 'draft'"/>
+                                    <field name="invoice_frequency" readonly="state != 'draft'"/>
+                                    <field name="credit_days" readonly="state != 'draft'"/>
+                                </group>
+                                <group string="Credit Status">
+                                    <field name="credit_limit"
+                                           readonly="state not in ('draft', 'active')"/>
+                                    <field name="total_invoiced" readonly="1"/>
+                                    <field name="total_paid" readonly="1"/>
+                                    <field name="current_balance" readonly="1"/>
+                                    <field name="is_credit_exceeded" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- TAB: Notes / Terms -->
+                        <page string="Terms &amp; Notes" name="notes">
+                            <field name="notes"
+                                   nolabel="1"
+                                   readonly="state not in ('draft', 'active')"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Action
+    ============================================================ -->
+    <record id="fleet_transport_agreement_action" model="ir.actions.act_window">
+        <field name="name">Corporate Agreements</field>
+        <field name="res_model">fleet.transport.agreement</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first transport agreement
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.FUEL.PRICE — List View
+    ============================================================ -->
+    <record id="fleet_transport_fuel_price_view_list" model="ir.ui.view">
+        <field name="name">fleet.transport.fuel.price.list</field>
+        <field name="model">fleet.transport.fuel.price</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="name"/>
+                <field name="fuel_type"/>
+                <field name="price_per_litre"/>
+                <field name="effective_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.FUEL.PRICE — Form View
+    ============================================================ -->
+    <record id="fleet_transport_fuel_price_view_form" model="ir.ui.view">
+        <field name="name">fleet.transport.fuel.price.form</field>
+        <field name="model">fleet.transport.fuel.price</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="fuel_type"/>
+                            <field name="price_per_litre"/>
+                        </group>
+                        <group>
+                            <field name="effective_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Fuel Price Action
+    ============================================================ -->
+    <record id="fleet_transport_fuel_price_action" model="ir.actions.act_window">
+        <field name="name">Fuel Prices</field>
+        <field name="res_model">fleet.transport.fuel.price</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add fuel prices to enable fare calculations
+            </p>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.PRICING.SURCHARGE — List View
+    ============================================================ -->
+    <record id="fleet_transport_surcharge_view_list" model="ir.ui.view">
+        <field name="name">fleet.transport.pricing.surcharge.list</field>
+        <field name="model">fleet.transport.pricing.surcharge</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="name"/>
+                <field name="surcharge_type"/>
+                <field name="application_time"/>
+                <field name="charge_type"/>
+                <field name="amount" invisible="charge_type != 'fixed'"/>
+                <field name="percentage" invisible="charge_type != 'percentage'"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.PRICING.SURCHARGE — Form View
+    ============================================================ -->
+    <record id="fleet_transport_surcharge_view_form" model="ir.ui.view">
+        <field name="name">fleet.transport.pricing.surcharge.form</field>
+        <field name="model">fleet.transport.pricing.surcharge</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="surcharge_type"/>
+                            <field name="application_time"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="charge_type"/>
+                            <field name="amount" invisible="charge_type != 'fixed'"/>
+                            <field name="percentage" invisible="charge_type != 'percentage'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Surcharge Action
+    ============================================================ -->
+    <record id="fleet_transport_surcharge_action" model="ir.actions.act_window">
+        <field name="name">Surcharges</field>
+        <field name="res_model">fleet.transport.pricing.surcharge</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Define surcharges for transport services
+            </p>
+        </field>
+    </record>
+
+</odoo>

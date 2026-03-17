@@ -1,0 +1,25 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+transport_recurrence_day_user,fleet.transport.recurrence.day user,model_fleet_transport_recurrence_day,fleet.fleet_group_user,1,0,0,0
+transport_recurrence_day_manager,fleet.transport.recurrence.day manager,model_fleet_transport_recurrence_day,fleet.fleet_group_manager,1,1,1,1
+transport_request_user,fleet.transport.request user,model_fleet_transport_request,fleet.fleet_group_user,1,1,1,0
+transport_request_manager,fleet.transport.request manager,model_fleet_transport_request,fleet.fleet_group_manager,1,1,1,1
+transport_request_stop_user,fleet.transport.request.stop user,model_fleet_transport_request_stop,fleet.fleet_group_user,1,1,1,0
+transport_request_stop_manager,fleet.transport.request.stop manager,model_fleet_transport_request_stop,fleet.fleet_group_manager,1,1,1,1
+transport_request_trip_user,fleet.transport.request.trip user,model_fleet_transport_request_trip,fleet.fleet_group_user,1,1,1,0
+transport_request_trip_manager,fleet.transport.request.trip manager,model_fleet_transport_request_trip,fleet.fleet_group_manager,1,1,1,1
+transport_request_allocation_user,fleet.transport.request.allocation user,model_fleet_transport_request_allocation,fleet.fleet_group_user,1,1,1,0
+transport_request_allocation_manager,fleet.transport.request.allocation manager,model_fleet_transport_request_allocation,fleet.fleet_group_manager,1,1,1,1
+transport_agreement_user,fleet.transport.agreement user,model_fleet_transport_agreement,fleet.fleet_group_user,1,0,0,0
+transport_agreement_manager,fleet.transport.agreement manager,model_fleet_transport_agreement,fleet.fleet_group_manager,1,1,1,1
+transport_driver_agreement_user,fleet.transport.driver.agreement user,model_fleet_transport_driver_agreement,fleet.fleet_group_user,1,0,0,0
+transport_driver_agreement_manager,fleet.transport.driver.agreement manager,model_fleet_transport_driver_agreement,fleet.fleet_group_manager,1,1,1,1
+transport_driver_settlement_user,fleet.transport.driver.settlement user,model_fleet_transport_driver_settlement,fleet.fleet_group_user,1,0,0,0
+transport_driver_settlement_manager,fleet.transport.driver.settlement manager,model_fleet_transport_driver_settlement,fleet.fleet_group_manager,1,1,1,1
+transport_driver_deduction_user,fleet.transport.driver.deduction user,model_fleet_transport_driver_deduction,fleet.fleet_group_user,1,0,0,0
+transport_driver_deduction_manager,fleet.transport.driver.deduction manager,model_fleet_transport_driver_deduction,fleet.fleet_group_manager,1,1,1,1
+transport_fuel_price_user,fleet.transport.fuel.price user,model_fleet_transport_fuel_price,fleet.fleet_group_user,1,0,0,0
+transport_fuel_price_manager,fleet.transport.fuel.price manager,model_fleet_transport_fuel_price,fleet.fleet_group_manager,1,1,1,1
+transport_surcharge_user,fleet.transport.pricing.surcharge user,model_fleet_transport_pricing_surcharge,fleet.fleet_group_user,1,0,0,0
+transport_surcharge_manager,fleet.transport.pricing.surcharge manager,model_fleet_transport_pricing_surcharge,fleet.fleet_group_manager,1,1,1,1
+transport_vehicle_ownership_user,fleet.vehicle.ownership user,model_fleet_vehicle_ownership,fleet.fleet_group_user,1,0,0,0
+transport_vehicle_ownership_manager,fleet.vehicle.ownership manager,model_fleet_vehicle_ownership,fleet.fleet_group_manager,1,1,1,1
