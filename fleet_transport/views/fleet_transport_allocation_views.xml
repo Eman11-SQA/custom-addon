@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.REQUEST.ALLOCATION — List View
+    ============================================================ -->
+    <record id="fleet_transport_allocation_view_list" model="ir.ui.view">
+        <field name="name">fleet.transport.request.allocation.list</field>
+        <field name="model">fleet.transport.request.allocation</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'active'"
+                  decoration-muted="state == 'superseded'">
+                <field name="request_id"/>
+                <field name="vehicle_sequence"/>
+                <field name="version"/>
+                <field name="allocation_type"/>
+                <field name="vehicle_id"/>
+                <field name="vehicle_seats" optional="show"
+                       invisible="allocation_type != 'passenger'"/>
+                <field name="vehicle_cargo_capacity" optional="show"
+                       invisible="allocation_type != 'cargo'"/>
+                <field name="driver_id"/>
+                <field name="passenger_count"
+                       invisible="allocation_type != 'passenger'"/>
+                <field name="cargo_weight"
+                       invisible="allocation_type != 'cargo'"/>
+                <field name="effective_from"/>
+                <field name="effective_to"/>
+                <field name="is_overloaded" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="activity_exception_decoration" widget="activity_exception"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.REQUEST.ALLOCATION — Search View
+    ============================================================ -->
+    <record id="fleet_transport_allocation_view_search" model="ir.ui.view">
+        <field name="name">fleet.transport.request.allocation.search</field>
+        <field name="model">fleet.transport.request.allocation</field>
+        <field name="arch" type="xml">
+            <search string="Allocations">
+                <field name="request_id"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <filter name="active" string="Active" domain="[('state','=','active')]"/>
+                <filter name="superseded" string="Superseded" domain="[('state','=','superseded')]"/>
+                <separator/>
+                <filter name="filter_activities_my" string="My Activities" invisible="1"
+                    domain="[('activity_user_id', '=', uid)]"/>
+                <filter name="activities_overdue" string="Late Activities" invisible="1"
+                    domain="[('my_activity_date_deadline', '&lt;', 'today')]"
+                    help="Show records whose next activity is past due"/>
+                <filter name="activities_today" string="Today Activities" invisible="1"
+                    domain="[('my_activity_date_deadline', '=', 'today')]"/>
+                <filter name="activities_upcoming_all" string="Future Activities" invisible="1"
+                    domain="[('my_activity_date_deadline', '&gt;', 'today')]"/>
+                <group>
+                    <filter name="by_request" string="Request" context="{'group_by': 'request_id'}"/>
+                    <filter name="by_vehicle" string="Vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter name="by_driver" string="Driver" context="{'group_by': 'driver_id'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.REQUEST.ALLOCATION — Form View (with chatter)
+    ============================================================ -->
+    <record id="fleet_transport_allocation_view_form" model="ir.ui.view">
+        <field name="name">fleet.transport.request.allocation.form</field>
+        <field name="model">fleet.transport.request.allocation</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Allocation">
+                            <field name="request_id" required="1"/>
+                            <field name="allocation_type"/>
+                            <field name="vehicle_sequence"/>
+                            <field name="version" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="vehicle_id" required="1"/>
+                            <field name="driver_id" required="1"/>
+                            <field name="vehicle_seats" readonly="1"
+                                   invisible="allocation_type != 'passenger'"/>
+                            <field name="vehicle_cargo_capacity" readonly="1"
+                                   invisible="allocation_type != 'cargo'"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Passenger" invisible="allocation_type != 'passenger'">
+                            <field name="passenger_count"/>
+                            <field name="is_overloaded" readonly="1"/>
+                        </group>
+                        <group string="Cargo" invisible="allocation_type != 'cargo'">
+                            <field name="cargo_weight"/>
+                            <field name="cargo_volume"/>
+                            <field name="is_overloaded" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Effectivity">
+                        <field name="effective_from"/>
+                        <field name="effective_to" readonly="1"/>
+                    </group>
+
+                    <group string="Audit">
+                        <field name="allocated_by" readonly="1"/>
+                        <field name="allocated_date" readonly="1"/>
+                        <field name="reason"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FLEET.TRANSPORT.REQUEST.ALLOCATION — Activity View (like Fleet)
+    ============================================================ -->
+    <record id="fleet_transport_allocation_view_activity" model="ir.ui.view">
+        <field name="name">fleet.transport.request.allocation.activity</field>
+        <field name="model">fleet.transport.request.allocation</field>
+        <field name="arch" type="xml">
+            <activity string="Allocations">
+                <field name="request_id"/>
+                <field name="vehicle_id"/>
+                <field name="id"/>
+                <templates>
+                    <div t-name="activity-box">
+                        <div class="ms-2">
+                            <field name="request_id" display="full" class="o_text_block"/>
+                            <field name="vehicle_id" muted="1" class="o_text_block"/>
+                            <field name="driver_id" muted="1" class="o_text_block"/>
+                        </div>
+                    </div>
+                </templates>
+            </activity>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Action (optional, but useful for debugging/admin)
+    ============================================================ -->
+    <record id="fleet_transport_allocation_action" model="ir.actions.act_window">
+        <field name="name">Transport Allocations</field>
+        <field name="res_model">fleet.transport.request.allocation</field>
+        <field name="view_mode">list,form,activity</field>
+    </record>
+
+</odoo>
+

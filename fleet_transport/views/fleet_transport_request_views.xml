@@ -95,36 +95,36 @@
                     </div>
                     <group>
                         <group string="Request Info">
-                            <field name="requester_type" readonly="state != 'draft'"/>
+                            <field name="requester_type" readonly="state not in ('draft', 'submitted')"/>
                             <field name="partner_id" string="Customer"
                                    invisible="requester_type == 'internal'"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state not in ('draft', 'submitted')"/>
                             <field name="partner_id" string="Staff Member"
                                    invisible="requester_type != 'internal'"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state not in ('draft', 'submitted')"/>
                             <field name="agreement_id"
                                    invisible="requester_type != 'corporate'"
-                                   readonly="state != 'draft'"/>
-                            <field name="service_type" readonly="state != 'draft'"/>
-                            <field name="vehicle_category_id" readonly="state != 'draft'"/>
+                                   readonly="state not in ('draft', 'submitted')"/>
+                            <field name="service_type" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="vehicle_category_id" readonly="state not in ('draft', 'submitted')"/>
                         </group>
                         <group string="Schedule">
-                            <field name="request_type" readonly="state != 'draft'"/>
+                            <field name="request_type" readonly="state not in ('draft', 'submitted')"/>
                             <field name="pickup_datetime"
                                    invisible="request_type != 'one_time'"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state not in ('draft', 'submitted')"/>
                             <field name="recurrence_pattern"
                                    invisible="request_type != 'recurring'"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state not in ('draft', 'submitted')"/>
                             <field name="recurrence_days"
                                    invisible="request_type != 'recurring' or recurrence_pattern != 'weekly'"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state not in ('draft', 'submitted')"/>
                             <field name="recurrence_start_date"
                                    invisible="request_type != 'recurring'"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state not in ('draft', 'submitted')"/>
                             <field name="recurrence_end_date"
                                    invisible="request_type != 'recurring'"
-                                   readonly="state != 'draft'"/>
+                                   readonly="state not in ('draft', 'submitted')"/>
                         </group>
                     </group>
 
@@ -151,11 +151,10 @@
                         <page string="Passengers" name="passengers"
                               invisible="service_type == 'cargo'">
                             <group>
-                                <field name="passenger_count" readonly="state != 'draft'"/>
+                                <field name="passenger_count" readonly="state not in ('draft', 'submitted')"/>
                                 <field name="luggage_weight"
                                        invisible="service_type not in ('passenger_luggage', 'mixed')"
-                                       readonly="state != 'draft'"/>
-                                <field name="vehicles_required" readonly="1"/>
+                                       readonly="state not in ('draft', 'submitted')"/>
                             </group>
                         </page>
 
@@ -164,13 +163,13 @@
                               invisible="service_type not in ('cargo', 'mixed')">
                             <group>
                                 <group>
-                                    <field name="cargo_description" readonly="state != 'draft'"/>
-                                    <field name="cargo_weight" readonly="state != 'draft'"/>
-                                    <field name="cargo_volume" readonly="state != 'draft'"/>
+                                    <field name="cargo_description" readonly="state not in ('draft', 'submitted')"/>
+                                    <field name="cargo_weight" readonly="state not in ('draft', 'submitted')"/>
+                                    <field name="cargo_volume" readonly="state not in ('draft', 'submitted')"/>
                                 </group>
                                 <group>
-                                    <field name="cargo_handling" readonly="state != 'draft'"/>
-                                    <field name="requires_refrigeration" readonly="state != 'draft'"/>
+                                    <field name="cargo_handling" readonly="state not in ('draft', 'submitted')"/>
+                                    <field name="requires_refrigeration" readonly="state not in ('draft', 'submitted')"/>
                                 </group>
                             </group>
                         </page>
@@ -180,7 +179,7 @@
                             <group>
                                 <group string="Surcharges">
                                     <field name="surcharge_ids" widget="many2many_tags"
-                                           readonly="state != 'draft'"/>
+                                           readonly="state not in ('draft', 'submitted')"/>
                                     <field name="total_surcharge" readonly="1"/>
                                 </group>
                                 <group string="Fare Summary">
@@ -200,6 +199,10 @@
                                     <field name="version"/>
                                     <field name="allocation_type"/>
                                     <field name="vehicle_id"/>
+                                    <field name="vehicle_seats" optional="show"
+                                           invisible="allocation_type != 'passenger'"/>
+                                    <field name="vehicle_cargo_capacity" optional="show"
+                                           invisible="allocation_type != 'cargo'"/>
                                     <field name="driver_id"/>
                                     <field name="passenger_count"
                                            invisible="allocation_type != 'passenger'"/>

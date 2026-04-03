@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Drug Product Categories -->
+        <record id="drug_category_tablet" model="product.category">
+            <field name="name">Tablets</field>
+        </record>
+
+        <record id="drug_category_syrup" model="product.category">
+            <field name="name">Syrups &amp; Suspensions</field>
+        </record>
+
+        <record id="drug_category_injection" model="product.category">
+            <field name="name">Injections</field>
+        </record>
+
+        <record id="drug_category_capsule" model="product.category">
+            <field name="name">Capsules</field>
+        </record>
+
+        <record id="drug_category_ointment" model="product.category">
+            <field name="name">Ointments &amp; Creams</field>
+        </record>
+
+        <!-- Sample Manufacturers / Suppliers (Partners) -->
+        <record id="manufacturer_pfizer" model="res.partner">
+            <field name="name">Pfizer Pakistan</field>
+            <field name="supplier_rank" eval="1"/>
+            <field name="company_type">company</field>
+            <field name="street">Karachi</field>
+            <field name="phone">021-111-111-111</field>
+        </record>
+
+        <record id="manufacturer_gsk" model="res.partner">
+            <field name="name">GlaxoSmithKline (GSK)</field>
+            <field name="supplier_rank" eval="1"/>
+            <field name="company_type">company</field>
+            <field name="street">Lahore</field>
+            <field name="phone">042-111-222-333</field>
+        </record>
+
+        <record id="manufacturer_novartis" model="res.partner">
+            <field name="name">Novartis Pharma</field>
+            <field name="supplier_rank" eval="1"/>
+            <field name="company_type">company</field>
+        </record>
+
+        <!-- Sample Medicine Products (Demo Data) -->
+        <record id="product_panadol" model="product.template">
+            <field name="name">Panadol 500mg (Paracetamol)</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="drug_category_tablet"/>
+            <field name="list_price" eval="50.0"/>
+            <field name="standard_price" eval="35.0"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="generic_name">Paracetamol</field>
+            <field name="manufacturer_id" ref="manufacturer_gsk"/>
+            <field name="drug_category">tablet</field>
+            <field name="prescription_required" eval="False"/>
+            <field name="description">For fever and mild pain</field>
+            <field name="tracking">lot</field>
+        </record>
+
+        <record id="product_amoxil" model="product.template">
+            <field name="name">Amoxil 500mg (Amoxicillin)</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="drug_category_capsule"/>
+            <field name="list_price" eval="120.0"/>
+            <field name="standard_price" eval="85.0"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="generic_name">Amoxicillin</field>
+            <field name="manufacturer_id" ref="manufacturer_pfizer"/>
+            <field name="drug_category">capsule</field>
+            <field name="prescription_required" eval="True"/>
+            <field name="tracking">lot</field>
+        </record>
+
+        <record id="product_brufen" model="product.template">
+            <field name="name">Brufen 400mg (Ibuprofen)</field>
+            <field name="type">consu</field>
+            <field name="categ_id" ref="drug_category_tablet"/>
+            <field name="list_price" eval="80.0"/>
+            <field name="standard_price" eval="55.0"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="generic_name">Ibuprofen</field>
+            <field name="manufacturer_id" ref="manufacturer_gsk"/>
+            <field name="drug_category">tablet</field>
+            <field name="prescription_required" eval="False"/>
+            <field name="tracking">lot</field>
+        </record>
+
+        <!-- Keep these records to avoid Odoo deletion errors, but disable them -->
+        <record id="branch_islamabad" model="stock.warehouse">
+            <field name="name">Pharmacy Branch - Islamabad (Archived)</field>
+            <field name="code">ISL01</field>
+            <field name="active" eval="False"/>
+        </record>
+
+        <record id="branch_lahore" model="stock.warehouse">
+            <field name="name">Pharmacy Branch - Lahore (Archived)</field>
+            <field name="code">LHR01</field>
+            <field name="active" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

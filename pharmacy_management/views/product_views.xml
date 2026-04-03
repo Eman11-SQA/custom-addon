@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="product_template_form_view_inherit" model="ir.ui.view">
+            <field name="name">product.template.form.pharmacy.inherit</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_form_view"/>
+            <field name="arch" type="xml">
+
+                <!-- ── Stat buttons (On Hand + Stock History) ── -->
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="action_view_pharmacy_stock"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-cubes"
+                            invisible="not is_medicine">
+                        <field name="qty_available" widget="statinfo" string="On Hand"/>
+                    </button>
+                    <button name="action_view_stock_history"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-history"
+                            invisible="not is_medicine">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Stock History</span>
+                        </div>
+                    </button>
+                </xpath>
+
+                <!-- ── Inject pharmacy fields into General Information tab ── -->
+                <xpath expr="//page[@name='general_information']" position="inside">
+                    <group string="Pharmacy Information">
+                        <group>
+                            <field name="is_medicine" widget="boolean_toggle"/>
+                            <field name="is_vaccination"
+                                   widget="boolean_toggle"
+                                   invisible="is_medicine"/>
+                            <field name="vaccine_type"
+                                   invisible="is_medicine or not is_vaccination"/>
+                            <field name="prescription_required"
+                                   widget="boolean_toggle"
+                                   invisible="not is_medicine"/>
+                        </group>
+                        <group>
+                            <field name="drug_category"
+                                   string="Medicine Category"
+                                   invisible="not is_medicine"/>
+                            <field name="generic_name"
+                                   invisible="not is_medicine"/>
+                            <field name="manufacturer_id"
+                                   invisible="not is_medicine"/>
+                        </group>
+                    </group>
+
+                    <!-- Stock availability (shown only for medicines) -->
+                    <group string="Stock Availability" invisible="not is_medicine">
+                        <group>
+                            <field name="qty_available"    string="Available Qty" readonly="1"/>
+                            <field name="virtual_available" string="Forecasted Qty" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="incoming_qty" string="Incoming" readonly="1"/>
+                            <field name="outgoing_qty" string="Outgoing" readonly="1"/>
+                        </group>
+                    </group>
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>

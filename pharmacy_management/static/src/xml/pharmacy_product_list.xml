@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="pharmacy_management.PharmacyProductList">
+<div class="o_ppl_page">
+
+    <!-- ══ HEADER ══ -->
+    <div class="o_ppl_header">
+        <div>
+            <div class="o_ppl_title">Product List</div>
+            <div class="o_ppl_subtitle">Let's check your pharmacy today</div>
+        </div>
+    </div>
+
+    <!-- ══ SUMMARY CARDS ══ -->
+    <div class="o_ppl_summary_row">
+
+        <div class="o_ppl_sum_card" t-on-click="onViewAll">
+            <div class="o_ppl_sum_icon o_sum_blue">
+                <i class="fa fa-th-large"/>
+            </div>
+            <div class="o_ppl_sum_body">
+                <div class="o_ppl_sum_label">Total Products</div>
+                <div class="o_ppl_sum_val" t-esc="state.total"/>
+            </div>
+        </div>
+
+        <div class="o_ppl_sum_card o_sum_card_warn">
+            <div class="o_ppl_sum_icon o_sum_yellow">
+                <i class="fa fa-exclamation-triangle"/>
+            </div>
+            <div class="o_ppl_sum_body">
+                <div class="o_ppl_sum_label">Low Stock Items</div>
+                <div class="o_ppl_sum_val" t-esc="state.lowStock"/>
+            </div>
+        </div>
+
+        <div class="o_ppl_sum_card o_sum_card_danger">
+            <div class="o_ppl_sum_icon o_sum_red">
+                <i class="fa fa-times-circle"/>
+            </div>
+            <div class="o_ppl_sum_body">
+                <div class="o_ppl_sum_label">Out of Stock</div>
+                <div class="o_ppl_sum_val" t-esc="state.outOfStock"/>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══ CATEGORY CARDS ══ -->
+    <t t-if="state.categories and state.categories.length">
+        <div class="o_ppl_cat_grid">
+            <t t-foreach="state.categories" t-as="cat" t-key="cat.id">
+                <div t-attf-class="o_ppl_cat_card #{state.selectedCategory === cat.id ? 'o_cat_selected' : ''} #{cat_index === 0 and !state.selectedCategory ? 'o_cat_first' : ''}"
+                     t-on-click="() => this.onCategoryClick(cat.id)">
+                    <div class="o_ppl_cat_top">
+                        <span class="o_ppl_cat_name" t-esc="cat.name"/>
+                        <i class="fa fa-ellipsis-v" style="color:#ccc; font-size:13px;"/>
+                    </div>
+                    <div class="o_ppl_cat_count" t-esc="cat.count"/>
+                    <div class="o_ppl_cat_since">
+                        <i class="fa fa-check-circle" style="color:#27ae60;"/>
+                        <span style="font-size:11px; color:#888; margin-left:4px;">Available</span>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <!-- ══ TABLE TOOLBAR ══ -->
+    <div class="o_ppl_toolbar">
+        <div class="o_ppl_toolbar_left">
+            <div class="o_ppl_search_wrap o_toolbar_search">
+                <i class="fa fa-search o_ppl_search_icon"/>
+                <input class="o_ppl_search_input"
+                       type="text"
+                       placeholder="Search..."
+                       t-att-value="state.search"
+                       t-on-input="onSearchInput"/>
+            </div>
+        </div>
+        <div class="o_ppl_toolbar_right">
+            <button class="o_ppl_btn o_ppl_btn_green" t-on-click="onAddProduct">
+                <i class="fa fa-plus-circle"/> Add New Product
+            </button>
+            <button class="o_ppl_btn o_ppl_btn_outline" t-on-click="onViewAll">
+                <i class="fa fa-list"/> View All
+            </button>
+        </div>
+    </div>
+
+    <!-- ══ PRODUCT TABLE ══ -->
+    <div class="o_ppl_table_wrap">
+        <t t-if="state.loading">
+            <div class="o_ppl_empty">
+                <i class="fa fa-spin fa-spinner fa-2x" style="color:#27ae60;"/>
+            </div>
+        </t>
+        <t t-else="">
+            <table class="o_ppl_table">
+                <thead>
+                    <tr>
+                        <th>Product ID</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-if="!state.products or !state.products.length">
+                        <tr>
+                            <td colspan="7" class="o_ppl_empty">
+                                <i class="fa fa-inbox fa-2x"/><br/>
+                                No medicines found
+                            </td>
+                        </tr>
+                    </t>
+                    <t t-foreach="state.products" t-as="p" t-key="p.id">
+                        <tr>
+                            <td>
+                                <span class="o_ppl_ref" t-esc="p.ref"/>
+                            </td>
+                            <td>
+                                <div class="o_ppl_prod_name" t-esc="p.name"/>
+                                <t t-if="p.generic_name">
+                                    <div class="o_ppl_prod_generic" t-esc="p.generic_name"/>
+                                </t>
+                                <t t-if="p.prescription">
+                                    <span class="o_ppl_rx">Rx</span>
+                                </t>
+                            </td>
+                            <td>
+                                <span class="o_ppl_cat_badge" t-esc="p.category"/>
+                            </td>
+                            <td t-esc="p.qty"/>
+                            <td><strong t-esc="p.price"/></td>
+                            <td>
+                                <span t-attf-class="o_ppl_status #{p.status === 'in_stock' ? 'o_status_green' : p.status === 'low_stock' ? 'o_status_yellow' : 'o_status_red'}"
+                                      t-esc="p.status_label"/>
+                            </td>
+                            <td>
+                                <button class="o_ppl_action_btn"
+                                        t-on-click="() => this.onOpenProduct(p.id)"
+                                        title="Edit">
+                                    <i class="fa fa-pencil"/>
+                                </button>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </t>
+    </div>
+
+</div>
+</t>
+</templates>

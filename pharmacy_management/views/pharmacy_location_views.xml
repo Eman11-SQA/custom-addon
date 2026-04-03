@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ============================================================
+             LIST VIEW
+        ============================================================ -->
+        <record id="view_pharmacy_location_list" model="ir.ui.view">
+            <field name="name">pharmacy.location.list</field>
+            <field name="model">pharmacy.location</field>
+            <field name="arch" type="xml">
+                <list string="Pharmacy Locations" decoration-muted="not active">
+                    <field name="name"/>
+                    <field name="location_type"/>
+                    <field name="city"/>
+                    <field name="phone"/>
+                    <field name="manager_id" optional="show"/>
+                    <field name="stock_location_id" optional="show"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             KANBAN VIEW
+        ============================================================ -->
+        <record id="view_pharmacy_location_kanban" model="ir.ui.view">
+            <field name="name">pharmacy.location.kanban</field>
+            <field name="model">pharmacy.location</field>
+            <field name="arch" type="xml">
+                <kanban quick_create="false">
+                    <field name="name"/>
+                    <field name="location_type"/>
+                    <field name="city"/>
+                    <field name="phone"/>
+                    <field name="manager_id"/>
+                    <field name="active"/>
+                    <field name="stock_location_id"/>
+                    <t t-name="card">
+                        <div style="border-radius:12px; overflow:hidden;">
+                            <!-- Card header strip by type -->
+                            <div t-attf-style="
+                                background: #{
+                                    record.location_type.raw_value == 'cold_chain' ? 'linear-gradient(90deg,#0e6655,#17a589)' :
+                                    record.location_type.raw_value == 'dispensary' ? 'linear-gradient(90deg,#1a5276,#2980b9)' :
+                                    record.location_type.raw_value == 'counter'    ? 'linear-gradient(90deg,#6c3483,#9b59b6)' :
+                                    record.location_type.raw_value == 'storage'    ? 'linear-gradient(90deg,#b7770d,#f39c12)' :
+                                    'linear-gradient(90deg,#212121,#424242)'
+                                };
+                                padding: 10px 14px; color: white;
+                                display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px;">
+                                    <t t-esc="record.location_type.value"/>
+                                </span>
+                                <span style="font-size:10px; opacity:0.8;">
+                                    <t t-if="record.active.raw_value">● Active</t>
+                                    <t t-else="">○ Inactive</t>
+                                </span>
+                            </div>
+
+                            <!-- Card body -->
+                            <div style="padding: 14px;">
+                                <div style="font-size:16px; font-weight:800; color:#1a2e3b; margin-bottom:10px;">
+                                    <t t-esc="record.name.value"/>
+                                </div>
+
+                                <div style="display:flex; flex-direction:column; gap:5px; font-size:12px; color:#555;">
+                                    <t t-if="record.city.value">
+                                        <span><i class="fa fa-map-marker" style="color:#e74c3c; width:14px;"/> &#160;<t t-esc="record.city.value"/></span>
+                                    </t>
+                                    <t t-if="record.phone.value">
+                                        <span><i class="fa fa-phone" style="color:#27ae60; width:14px;"/> &#160;<t t-esc="record.phone.value"/></span>
+                                    </t>
+                                    <t t-if="record.manager_id.value">
+                                        <span><i class="fa fa-user" style="color:#8e44ad; width:14px;"/> &#160;<t t-esc="record.manager_id.value"/></span>
+                                    </t>
+                                </div>
+
+                                <t t-if="record.stock_location_id.value">
+                                    <div style="margin-top:10px; padding:6px 10px;
+                                                background:#eaf3fb; border-radius:6px;
+                                                font-size:11px; color:#1a5276;">
+                                        <i class="fa fa-cubes"/> &#160; Linked: <t t-esc="record.stock_location_id.value"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             FORM VIEW
+        ============================================================ -->
+        <record id="view_pharmacy_location_form" model="ir.ui.view">
+            <field name="name">pharmacy.location.form</field>
+            <field name="model">pharmacy.location</field>
+            <field name="arch" type="xml">
+                <form string="Pharmacy Location">
+                    <sheet>
+
+                        <!-- Stat button -->
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_stock"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-cubes"
+                                    invisible="not stock_location_id">
+                                <div class="o_stat_info">
+                                    <span class="o_stat_text">View Stock</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Title -->
+                        <div class="oe_title">
+                            <label class="o_form_label" for="name"/>
+                            <h1>
+                                <field name="name" placeholder="Location Name..."/>
+                            </h1>
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+                                <field name="location_type" widget="badge"
+                                       decoration-info="location_type == 'dispensary'"
+                                       decoration-success="location_type == 'counter'"
+                                       decoration-warning="location_type == 'storage'"
+                                       decoration-danger="location_type == 'cold_chain'"/>
+                                <field name="active" widget="boolean_toggle"/>
+                            </div>
+                        </div>
+
+                        <!-- Separator -->
+                        <div style="border-top: 2px solid #eaf3fb; margin: 12px 0 20px 0;"/>
+
+                        <group>
+                            <group string="Location Details">
+                                <field name="stock_location_id"/>
+                                <field name="manager_id"/>
+                                <field name="capacity"/>
+                            </group>
+                            <group string="Contact Information">
+                                <field name="phone"/>
+                                <field name="email"/>
+                                <field name="street"/>
+                                <field name="city"/>
+                                <field name="state_id"/>
+                                <field name="country_id"/>
+                            </group>
+                        </group>
+
+                        <group string="Notes">
+                            <field name="notes" nolabel="1"
+                                   placeholder="Additional notes about this location..."/>
+                        </group>
+
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             ACTION
+        ============================================================ -->
+        <record id="action_pharmacy_locations" model="ir.actions.act_window">
+            <field name="name">Pharmacy Locations</field>
+            <field name="res_model" >pharmacy.location</field>
+            <field name="view_mode">kanban,list,form</field>
+        </record>
+    </data>
+</odoo>

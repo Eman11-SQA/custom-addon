@@ -37,6 +37,7 @@ CARGO_HANDLING_TYPES = [
 ]
 
 REQUEST_STATES = [
+    ('draft', 'Draft'),
     ('submitted', 'Submitted'),
     ('pending_approval', 'Pending Approval'),
     ('confirmed', 'Confirmed'),
@@ -267,7 +268,7 @@ class FleetTransportRequest(models.Model):
     state = fields.Selection(
         selection=REQUEST_STATES,
         string='Status',
-        default='submitted',
+        default='draft',
         tracking=True,
         copy=False,
     )
@@ -663,4 +664,4 @@ class FleetTransportRequest(models.Model):
         })
 
     def action_reset_draft(self):
-        self.write({'state': 'submitted'})
+        self.write({'state': 'draft'})

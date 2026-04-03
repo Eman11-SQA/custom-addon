@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<data>
+
+    <record id="view_pharmacy_bill_wizard_form" model="ir.ui.view">
+        <field name="name">pharmacy.bill.wizard.form</field>
+        <field name="model">pharmacy.bill.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Pharmacy Bill">
+                <sheet>
+
+                    <!-- ══ HEADER BANNER ══ -->
+                    <div style="background: linear-gradient(135deg, #1a3a5c 0%, #2471a3 100%);
+                                border-radius: 12px; padding: 20px 28px;
+                                margin-bottom: 20px; color: white;
+                                display: flex; justify-content: space-between;
+                                align-items: center;">
+                        <div>
+                            <div style="font-size: 22px; font-weight: 900; letter-spacing: 1px;">
+                                ✚ <field name="pharmacy_name" readonly="1" nolabel="1"
+                                         style="display:inline; color:white;
+                                                background:transparent; border:none;
+                                                font-size:22px; font-weight:900;"/>
+                            </div>
+                            <div style="font-size: 12px; opacity: 0.8; margin-top: 4px;">
+                                <i class="fa fa-clock-o"/> &#160;
+                                <field name="bill_date_time" readonly="1" nolabel="1"
+                                       style="display:inline; color:rgba(255,255,255,0.8);
+                                              background:transparent; border:none; font-size:12px;"/>
+                            </div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.15);
+                                    border-radius: 8px; padding: 8px 16px;
+                                    font-size: 12px; font-weight: 600;
+                                    border: 1px solid rgba(255,255,255,0.25);">
+                            <i class="fa fa-bolt"/> &#160; Stock auto-deducted on confirm
+                        </div>
+                    </div>
+
+                    <!-- ══ CUSTOMER SECTION ══ -->
+                    <div style="background: white; border-radius: 10px;
+                                border: 1px solid #e4eaf3; padding: 16px 20px;
+                                margin-bottom: 16px;">
+                        <div style="font-size: 11px; font-weight: 800; color: #2471a3;
+                                    text-transform: uppercase; letter-spacing: 1.2px;
+                                    margin-bottom: 12px;">
+                            <i class="fa fa-user-circle"/> &#160; Customer
+                        </div>
+                        <group>
+                            <group>
+                                <field name="partner_id"
+                                       invisible="is_delivery"
+                                       options="{'no_create_edit': True}"
+                                       placeholder="Walk-in Customer (optional)"/>
+                                <field name="is_delivery" widget="boolean_toggle"
+                                       string="Delivery Order"/>
+                            </group>
+                            <group invisible="not is_delivery">
+                                <field name="delivery_name"
+                                       required="is_delivery"
+                                       placeholder="Full Name"/>
+                                <field name="delivery_phone"
+                                       placeholder="+92 300 0000000"/>
+                                <field name="delivery_address"
+                                       widget="text"
+                                       placeholder="Delivery address..."/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- ══ MEDICINE LINES ══ -->
+                    <div style="background: white; border-radius: 10px;
+                                border: 1px solid #e4eaf3; padding: 16px 20px;
+                                margin-bottom: 16px;">
+                        <div style="font-size: 11px; font-weight: 800; color: #2471a3;
+                                    text-transform: uppercase; letter-spacing: 1.2px;
+                                    margin-bottom: 12px;">
+                            <i class="fa fa-medkit"/> &#160; Medicines
+                        </div>
+                        <field name="line_ids" widget="one2many">
+                            <list editable="bottom">
+                                <field name="product_id"
+                                       string="Medicine / Product"
+                                       options="{'no_create': True}"
+                                       domain="[('sale_ok','=',True)]"/>
+                                <field name="quantity" string="Qty"/>
+                                <field name="price_unit" string="Unit Price"/>
+                                <field name="tax_ids" string="Tax" widget="many2many_tags"
+                                       options="{'no_create': True}"/>
+                                <field name="subtotal" string="Subtotal" readonly="1"/>
+                            </list>
+                        </field>
+                    </div>
+
+                    <!-- ══ TOTALS ══ -->
+                    <div style="display: flex; justify-content: flex-end;">
+                        <div style="background: white; border-radius: 10px;
+                                    border: 1px solid #e4eaf3; overflow: hidden;
+                                    min-width: 300px;">
+                            <div style="display: flex; justify-content: space-between;
+                                        padding: 10px 20px; border-bottom: 1px solid #f0f4f8;">
+                                <span style="color: #666; font-size: 13px;">Subtotal</span>
+                                <strong style="font-size: 13px;">
+                                    <field name="amount_subtotal" readonly="1" nolabel="1"
+                                           widget="float" options="{'digits': [16,2]}"/>
+                                </strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;
+                                        padding: 10px 20px; border-bottom: 1px solid #f0f4f8;">
+                                <span style="color: #666; font-size: 13px;">Tax</span>
+                                <strong style="font-size: 13px;">
+                                    <field name="amount_tax" readonly="1" nolabel="1"
+                                           widget="float" options="{'digits': [16,2]}"/>
+                                </strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;
+                                        padding: 14px 20px; background: #1a3a5c;">
+                                <span style="color: white; font-size: 15px;
+                                             font-weight: 800; letter-spacing: 0.5px;">
+                                    TOTAL
+                                </span>
+                                <strong style="font-size: 18px; font-weight: 900; color: white;">
+                                    <field name="amount_total" readonly="1" nolabel="1"
+                                           widget="float" options="{'digits': [16,2]}"/>
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                </sheet>
+
+                <footer>
+                    <button name="action_create_invoice"
+                            type="object"
+                            string="Confirm &amp; Generate Invoice"
+                            class="btn-primary"
+                            data-hotkey="v"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pharmacy_bill_wizard" model="ir.actions.act_window">
+        <field name="name">Create Pharmacy Bill</field>
+        <field name="res_model">pharmacy.bill.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_pharmacy_bill_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+</data>
+</odoo>

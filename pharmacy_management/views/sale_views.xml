@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form inheritance removed because branch_id was deleted -->
+    </data>
+</odoo>

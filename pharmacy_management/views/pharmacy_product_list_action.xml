@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_pharmacy_product_list" model="ir.actions.client">
+            <field name="name">Product List</field>
+            <field name="tag">pharmacy_management.pharmacy_product_list</field>
+        </record>
+    </data>
+</odoo>

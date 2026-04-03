@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ============================================================
+             LIST VIEWS
+        ============================================================ -->
+
+        <record id="view_pharmacy_medicine_list" model="ir.ui.view">
+            <field name="name">product.template.pharmacy.medicine.list</field>
+            <field name="model">product.template</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <list string="Medicines">
+                    <field name="name" string="Medicine Name"/>
+                    <field name="generic_name"/>
+                    <field name="drug_category"/>
+                    <field name="manufacturer_id"/>
+                    <field name="prescription_required"/>
+                    <field name="list_price" string="Sale Price"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_pharmacy_vaccination_list" model="ir.ui.view">
+            <field name="name">product.template.pharmacy.vaccination.list</field>
+            <field name="model">product.template</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <list string="Vaccinations">
+                    <field name="name" string="Vaccination Name"/>
+                    <field name="vaccine_type"/>
+                    <field name="manufacturer_id"/>
+                    <field name="list_price" string="Sale Price"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_pharmacy_sale_order_list" model="ir.ui.view">
+            <field name="name">sale.order.pharmacy.list</field>
+            <field name="model">sale.order</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <list string="Sale Orders"
+                      decoration-success="state == 'sale' or state == 'done'"
+                      decoration-muted="state == 'cancel'"
+                      decoration-warning="state == 'draft' or state == 'sent'">
+                    <field name="name" string="Order #" decoration-bf="1"/>
+                    <field name="partner_id" string="Customer"/>
+                    <field name="date_order" string="Order Date" widget="datetime"/>
+                    <field name="amount_untaxed" string="Subtotal" optional="show"/>
+                    <field name="amount_total" string="Total" decoration-bf="1"/>
+                    <field name="invoice_status" widget="badge"
+                           decoration-success="invoice_status == 'invoiced'"
+                           decoration-warning="invoice_status == 'to invoice'"
+                           decoration-muted="invoice_status == 'nothing'"
+                           string="Invoice" optional="show"/>
+                    <field name="state" widget="badge"
+                           decoration-success="state in ('sale','done')"
+                           decoration-warning="state in ('draft','sent')"
+                           decoration-danger="state == 'cancel'"
+                           string="Status"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_pharmacy_invoice_list" model="ir.ui.view">
+            <field name="name">account.move.pharmacy.list</field>
+            <field name="model">account.move</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <list string="Invoices"
+                      decoration-success="payment_state == 'paid'"
+                      decoration-warning="payment_state == 'partial'"
+                      decoration-muted="state == 'cancel'">
+                    <field name="name" string="Bill #" decoration-bf="1"/>
+                    <field name="partner_id" string="Patient / Customer"/>
+                    <field name="invoice_date" string="Date"/>
+                    <field name="invoice_date_due" string="Due Date" optional="show"/>
+                    <field name="amount_untaxed" string="Subtotal" optional="show"/>
+                    <field name="amount_tax" string="Tax" optional="show"/>
+                    <field name="amount_total" string="Total" decoration-bf="1"/>
+                    <field name="amount_residual" string="Amount Due" optional="show"/>
+                    <field name="payment_state" widget="badge"
+                           decoration-success="payment_state == 'paid'"
+                           decoration-warning="payment_state == 'partial'"
+                           decoration-danger="payment_state == 'not_paid'"
+                           string="Payment"/>
+                    <field name="state" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             KANBAN VIEW — MEDICINES (with Add to Cart)
+        ============================================================ -->
+
+        <record id="view_pharmacy_medicine_kanban" model="ir.ui.view">
+            <field name="name">product.template.pharmacy.medicine.kanban</field>
+            <field name="model">product.template</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <kanban>
+                    <field name="name"/>
+                    <field name="generic_name"/>
+                    <field name="drug_category"/>
+                    <field name="list_price"/>
+                    <field name="qty_available"/>
+                    <field name="prescription_required"/>
+                    <field name="manufacturer_id"/>
+                    <field name="is_medicine"/>
+                    <templates>
+                        <t t-name="card">
+                            <div style="min-height: 160px; display: flex; flex-direction: column;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 700; font-size: 14px; color: #1a5276; line-height: 1.3;">
+                                            <field name="name"/>
+                                        </div>
+                                        <div style="font-size: 11px; color: #7f8c8d; font-style: italic; margin-top: 2px;">
+                                            <field name="generic_name"/>
+                                        </div>
+                                    </div>
+                                    <t t-if="record.prescription_required.value">
+                                        <span style="background: #e74c3c; color: white; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-left: 6px; white-space: nowrap;">Rx</span>
+                                    </t>
+                                </div>
+
+                                <div style="flex: 1;">
+                                    <t t-if="record.drug_category.value">
+                                        <span style="background: #d6eaf8; color: #1a5276; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500;">
+                                            <field name="drug_category"/>
+                                        </span>
+                                    </t>
+                                    <t t-if="record.manufacturer_id.value">
+                                        <div style="font-size: 11px; color: #95a5a6; margin-top: 6px;">
+                                            <field name="manufacturer_id"/>
+                                        </div>
+                                    </t>
+                                </div>
+
+                                <div style="margin-top: 8px;">
+                                    <t t-if="record.qty_available.raw_value > 10">
+                                        <span style="background:#d5f5e3; color:#1e8449; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600;">
+                                            <field name="qty_available"/> in stock
+                                        </span>
+                                    </t>
+                                    <t t-elif="record.qty_available.raw_value > 0">
+                                        <span style="background:#fef9e7; color:#b7950b; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600;">
+                                            <field name="qty_available"/> left
+                                        </span>
+                                    </t>
+                                    <t t-else="">
+                                        <span style="background:#fadbd8; color:#c0392b; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600;">
+                                            Out of Stock
+                                        </span>
+                                    </t>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eaf2fb;">
+                                    <div style="font-size: 15px; font-weight: 700; color: #27ae60;">
+                                        <field name="list_price" widget="monetary"/>
+                                    </div>
+                                    <button name="action_add_to_pharmacy_cart" type="object" class="btn btn-sm btn-primary" style="font-size: 11px; padding: 4px 10px;">
+                                        Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             KANBAN VIEW — VACCINATIONS (same style as medicines)
+        ============================================================ -->
+
+        <record id="view_pharmacy_vaccination_kanban" model="ir.ui.view">
+            <field name="name">product.template.pharmacy.vaccination.kanban</field>
+            <field name="model">product.template</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <kanban>
+                    <field name="name"/>
+                    <field name="vaccine_type"/>
+                    <field name="list_price"/>
+                    <field name="qty_available"/>
+                    <field name="manufacturer_id"/>
+                    <field name="is_vaccination"/>
+                    <templates>
+                        <t t-name="card">
+                            <div style="min-height: 160px; display: flex; flex-direction: column;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 700; font-size: 14px; color: #0e6655; line-height: 1.3;">
+                                            <field name="name"/>
+                                        </div>
+                                    </div>
+                                    <span style="background: #17a589; color: white; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-left: 6px; white-space: nowrap;">Vaccine</span>
+                                </div>
+
+                                <div style="flex: 1;">
+                                    <t t-if="record.vaccine_type.value">
+                                        <span style="background: #d1f2eb; color: #0e6655; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500;">
+                                            <field name="vaccine_type"/>
+                                        </span>
+                                    </t>
+                                    <t t-if="record.manufacturer_id.value">
+                                        <div style="font-size: 11px; color: #95a5a6; margin-top: 6px;">
+                                            <field name="manufacturer_id"/>
+                                        </div>
+                                    </t>
+                                </div>
+
+                                <div style="margin-top: 8px;">
+                                    <t t-if="record.qty_available.raw_value > 10">
+                                        <span style="background:#d5f5e3; color:#1e8449; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600;">
+                                            <field name="qty_available"/> in stock
+                                        </span>
+                                    </t>
+                                    <t t-elif="record.qty_available.raw_value > 0">
+                                        <span style="background:#fef9e7; color:#b7950b; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600;">
+                                            <field name="qty_available"/> left
+                                        </span>
+                                    </t>
+                                    <t t-else="">
+                                        <span style="background:#fadbd8; color:#c0392b; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600;">
+                                            Out of Stock
+                                        </span>
+                                    </t>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #d1f2eb;">
+                                    <div style="font-size: 15px; font-weight: 700; color: #17a589;">
+                                        <field name="list_price" widget="monetary"/>
+                                    </div>
+                                    <button name="action_add_to_pharmacy_cart" type="object" class="btn btn-sm btn-primary" style="font-size: 11px; padding: 4px 10px;">
+                                        Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             STOCK ACTIONS
+        ============================================================ -->
+
+        <record id="action_pharmacy_medicines" model="ir.actions.act_window">
+            <field name="name">Medicines</field>
+            <field name="res_model" >product.template</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="domain">[('is_medicine', '=', True)]</field>
+            <field name="context">{'default_is_medicine': True}</field>
+            <field name="view_id" ref="view_pharmacy_medicine_kanban"/>
+        </record>
+
+        <record id="action_pharmacy_vaccinations" model="ir.actions.act_window">
+            <field name="name">Vaccinations</field>
+            <field name="res_model">product.template</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="domain">[('is_vaccination', '=', True)]</field>
+            <field name="context">{'default_is_vaccination': True}</field>
+            <field name="view_id" ref="view_pharmacy_vaccination_kanban"/>
+        </record>
+
+        <record id="action_pharmacy_sale_orders" model="ir.actions.act_window">
+            <field name="name">Sale Orders</field>
+            <field name="res_model">sale.order</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="view_pharmacy_sale_order_list"/>
+        </record>
+
+        <record id="action_pharmacy_invoices" model="ir.actions.act_window">
+            <field name="name">Invoices</field>
+            <field name="res_model">account.move</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('move_type', '=', 'out_invoice')]</field>
+            <field name="context">{'default_move_type': 'out_invoice'}</field>
+            <field name="view_id" ref="view_pharmacy_invoice_list"/>
+        </record>
+
+        <record id="view_pharmacy_stock_list" model="ir.ui.view">
+            <field name="name">stock.quant.pharmacy.list</field>
+            <field name="model">stock.quant</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <list string="Stock Availability"
+                      decoration-danger="quantity &lt;= 0"
+                      decoration-warning="quantity &gt; 0 and quantity &lt;= 10"
+                      decoration-success="quantity &gt; 10">
+                    <field name="product_id" string="Medicine / Product" decoration-bf="1"/>
+                    <field name="location_id" string="Location"/>
+                    <field name="lot_id" string="Lot / Serial" optional="show"/>
+                    <field name="quantity" string="On Hand Qty" decoration-bf="1"/>
+                    <field name="reserved_quantity" string="Reserved" optional="show"/>
+                    <field name="available_quantity" string="Available" optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_pharmacy_stock_history_list" model="ir.ui.view">
+            <field name="name">stock.move.line.pharmacy.list</field>
+            <field name="model">stock.move.line</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <list string="Inventory History"
+                      decoration-success="state == 'done'">
+                    <field name="date" string="Date" widget="datetime"/>
+                    <field name="product_id" string="Medicine / Product" decoration-bf="1"/>
+                    <field name="location_id" string="From"/>
+                    <field name="location_dest_id" string="To"/>
+                    <field name="quantity" string="Qty" decoration-bf="1"/>
+                    <field name="lot_id" string="Lot" optional="show"/>
+                    <field name="reference" string="Reference" optional="show"/>
+                    <field name="state" widget="badge"
+                           decoration-success="state == 'done'"
+                           decoration-warning="state == 'assigned'"
+                           string="Status"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_pharmacy_stock_availability" model="ir.actions.act_window">
+            <field name="name">Stock Availability</field>
+            <field name="res_model">stock.quant</field>
+            <field name="view_mode">list</field>
+            <field name="domain">[('location_id.usage', '=', 'internal'), ('product_id.is_medicine', '=', True)]</field>
+            <field name="view_id" ref="view_pharmacy_stock_list"/>
+        </record>
+
+        <record id="action_pharmacy_stock_history" model="ir.actions.act_window">
+            <field name="name">Inventory History</field>
+            <field name="res_model">stock.move.line</field>
+            <field name="view_mode">list</field>
+            <field name="domain">[('state', '=', 'done')]</field>
+            <field name="view_id" ref="view_pharmacy_stock_history_list"/>
+        </record>
+
+        <!-- ============================================================
+             MENU STRUCTURE
+        ============================================================ -->
+
+        <menuitem id="menu_pharmacy_root" name="Pharmacy" sequence="50"/>
+
+        <menuitem id="menu_pharmacy_dashboard" name="Dashboard" parent="menu_pharmacy_root" action="action_pharmacy_dashboard" sequence="1"/>
+
+        <menuitem id="menu_pharmacy_products" name="Products" parent="menu_pharmacy_root" sequence="10"/>
+
+        <menuitem id="menu_pharmacy_product_info" name="Product Info" parent="menu_pharmacy_products" action="action_pharmacy_product_list" sequence="5"/>
+
+        <menuitem id="menu_pharmacy_medicines" name="Medicines" parent="menu_pharmacy_products" action="action_pharmacy_medicines" sequence="10"/>
+
+        <menuitem id="menu_pharmacy_vaccinations" name="Vaccinations" parent="menu_pharmacy_products" action="action_pharmacy_vaccinations" sequence="20"/>
+
+        <menuitem id="menu_pharmacy_operations" name="Operations" parent="menu_pharmacy_root" sequence="20"/>
+
+        <menuitem id="menu_pharmacy_sale_orders" name="Sale Orders" parent="menu_pharmacy_operations" action="action_pharmacy_sale_orders" sequence="10"/>
+
+        <menuitem id="menu_pharmacy_create_bill" name="Create Bill" parent="menu_pharmacy_operations" action="action_pharmacy_bill_wizard" sequence="15"/>
+
+        <menuitem id="menu_pharmacy_invoices" name="Invoices" parent="menu_pharmacy_operations" action="action_pharmacy_invoices" sequence="20"/>
+
+        <menuitem id="menu_pharmacy_stock_availability" name="Stock Availability" parent="menu_pharmacy_operations" action="action_pharmacy_stock_availability" sequence="30"/>
+
+        <menuitem id="menu_pharmacy_stock_history" name="Inventory History" parent="menu_pharmacy_operations" action="action_pharmacy_stock_history" sequence="40"/>
+
+        <menuitem id="menu_pharmacy_configuration" name="Configuration" parent="menu_pharmacy_root" sequence="100"/>
+
+        <menuitem id="menu_pharmacy_home" name="Pharmacy Info" parent="menu_pharmacy_configuration" action="action_pharmacy_home" sequence="5"/>
+
+        <menuitem id="menu_pharmacy_locations" name="Pharmacy Locations" parent="menu_pharmacy_configuration" action="action_pharmacy_locations" sequence="20"/>
+    </data>
+</odoo>

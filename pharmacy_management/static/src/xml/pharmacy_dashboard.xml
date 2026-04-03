@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="pharmacy_management.PharmacyDashboard">
+<div class="o_pharm_dash">
+
+    <!-- LOADING -->
+    <t t-if="state.loading">
+        <div class="o_pharm_loading">
+            <i class="fa fa-spin fa-spinner fa-3x"/>
+            <p>Loading Dashboard...</p>
+        </div>
+    </t>
+
+    <t t-else="">
+
+        <!-- ══ TOP ACTION BAR ══ -->
+        <div class="o_pharm_topbar">
+            <div class="o_pharm_topbar_left">
+                <div class="o_pharm_topbar_date">
+                    <i class="fa fa-calendar-o"/> &#160;<t t-esc="state.currentDate"/>
+                </div>
+            </div>
+            <div class="o_pharm_topbar_right">
+                <button class="o_pharm_btn o_pharm_btn_red" t-on-click="onCreateBill">
+                    <i class="fa fa-file-text"/> Create Bill
+                </button>
+                <button class="o_pharm_btn o_pharm_btn_outline" t-on-click="onInvoices">
+                    <i class="fa fa-file-text-o"/> All Invoices
+                </button>
+            </div>
+        </div>
+
+        <!-- ══ STAT CARDS ROW 1 ══ -->
+        <div class="o_pharm_row">
+            <div class="o_pharm_card o_card_blue" t-on-click="onMedicines">
+                <div class="o_card_icon"><i class="fa fa-heartbeat"/></div>
+                <div class="o_card_body">
+                    <div class="o_card_value" t-esc="state.medicineCount"/>
+                    <div class="o_card_label">Total Medicines</div>
+                </div>
+                <i class="fa fa-arrow-circle-right o_card_arrow"/>
+            </div>
+            <div class="o_pharm_card o_card_teal" t-on-click="onVaccines">
+                <div class="o_card_icon"><i class="fa fa-flask"/></div>
+                <div class="o_card_body">
+                    <div class="o_card_value" t-esc="state.vaccineCount"/>
+                    <div class="o_card_label">Vaccinations</div>
+                </div>
+                <i class="fa fa-arrow-circle-right o_card_arrow"/>
+            </div>
+            <div class="o_pharm_card o_card_orange" t-on-click="onSalesToday">
+                <div class="o_card_icon"><i class="fa fa-shopping-cart"/></div>
+                <div class="o_card_body">
+                    <div class="o_card_value" t-esc="state.salesToday"/>
+                    <div class="o_card_label">Sales Today</div>
+                </div>
+                <i class="fa fa-arrow-circle-right o_card_arrow"/>
+            </div>
+            <div class="o_pharm_card o_card_red" t-on-click="onSalesMonth">
+                <div class="o_card_icon"><i class="fa fa-calendar"/></div>
+                <div class="o_card_body">
+                    <div class="o_card_value" t-esc="state.salesMonth"/>
+                    <div class="o_card_label">Sales This Month</div>
+                </div>
+                <i class="fa fa-arrow-circle-right o_card_arrow"/>
+            </div>
+        </div>
+
+        <!-- ══ STAT CARDS ROW 2 ══ -->
+        <div class="o_pharm_row">
+            <div class="o_pharm_card o_card_green" t-on-click="onRevenue">
+                <div class="o_card_icon"><i class="fa fa-money"/></div>
+                <div class="o_card_body">
+                    <div class="o_card_value o_card_value_sm" t-esc="formatAmount(state.revenueMonth)"/>
+                    <div class="o_card_label">Revenue This Month</div>
+                </div>
+                <i class="fa fa-arrow-circle-right o_card_arrow"/>
+            </div>
+            <div class="o_pharm_card o_card_purple" t-on-click="onInvoices">
+                <div class="o_card_icon"><i class="fa fa-file-text"/></div>
+                <div class="o_card_body">
+                    <div class="o_card_value" t-esc="state.invoiceCount"/>
+                    <div class="o_card_label">Invoices This Month</div>
+                </div>
+                <i class="fa fa-arrow-circle-right o_card_arrow"/>
+            </div>
+            <div class="o_pharm_card o_card_navy" t-on-click="onStock">
+                <div class="o_card_icon"><i class="fa fa-cubes"/></div>
+                <div class="o_card_body">
+                    <div class="o_card_value" t-esc="state.stockQty"/>
+                    <div class="o_card_label">Products Qty</div>
+                </div>
+                <i class="fa fa-arrow-circle-right o_card_arrow"/>
+            </div>
+            <div class="o_pharm_card o_card_dark">
+                <div class="o_card_icon"><i class="fa fa-archive"/></div>
+                <div class="o_card_body">
+                    <div class="o_card_value">0.00</div>
+                    <div class="o_card_label">Expense This Month</div>
+                </div>
+                <i class="fa fa-arrow-circle-right o_card_arrow"/>
+            </div>
+        </div>
+
+        <!-- ══ PRODUCT LIST SECTION (Pharmly style) ══ -->
+        <div class="o_pharm_section_wrap">
+
+            <!-- Section header -->
+            <div class="o_pharm_section_title">
+                <div>
+                    <div class="o_section_heading">Product List</div>
+                    <div class="o_section_sub">Let's check your pharmacy today</div>
+                </div>
+                <button class="o_pharm_btn o_pharm_btn_green" t-on-click="onMedicines">
+                    <i class="fa fa-plus"/> Add New Product
+                </button>
+            </div>
+
+            <!-- Summary mini-cards -->
+            <div class="o_prod_summary_row">
+                <div class="o_prod_summary_card" t-on-click="onMedicines">
+                    <div class="o_summary_icon o_summary_blue">
+                        <i class="fa fa-th-large"/>
+                    </div>
+                    <div class="o_summary_body">
+                        <div class="o_summary_label">Total Products</div>
+                        <div class="o_summary_value" t-esc="state.medicineCount"/>
+                    </div>
+                </div>
+                <div class="o_prod_summary_card o_summary_warn" t-on-click="onLowStock">
+                    <div class="o_summary_icon o_summary_yellow">
+                        <i class="fa fa-exclamation-triangle"/>
+                    </div>
+                    <div class="o_summary_body">
+                        <div class="o_summary_label">Low Stock Items</div>
+                        <div class="o_summary_value" t-esc="state.lowStockCount"/>
+                    </div>
+                </div>
+                <div class="o_prod_summary_card o_summary_danger" t-on-click="onOutOfStock">
+                    <div class="o_summary_icon o_summary_red">
+                        <i class="fa fa-times-circle"/>
+                    </div>
+                    <div class="o_summary_body">
+                        <div class="o_summary_label">Out of Stock</div>
+                        <div class="o_summary_value" t-esc="state.outOfStockCount"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category cards grid -->
+            <t t-if="state.categoryStats and state.categoryStats.length">
+                <div class="o_cat_grid">
+                    <t t-foreach="state.categoryStats" t-as="cat" t-key="cat.name">
+                        <div class="o_cat_card" t-on-click="onMedicines">
+                            <div class="o_cat_card_top">
+                                <span class="o_cat_name" t-esc="cat.name"/>
+                                <i class="fa fa-ellipsis-v o_cat_more"/>
+                            </div>
+                            <div class="o_cat_count" t-esc="cat.count"/>
+                            <div class="o_cat_trend">
+                                <i class="fa fa-arrow-up" style="color:#27ae60;"/>
+                                <span style="color:#27ae60; font-size:11px;"> In Stock</span>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="o_pharm_empty" style="padding: 24px;">
+                    <i class="fa fa-tag fa-2x"/><br/>
+                    No product categories yet — add medicines with categories to see them here.
+                </div>
+            </t>
+
+        </div>
+
+        <!-- ══ RECENT ORDERS ══ -->
+        <div class="o_pharm_table_wrap">
+            <div class="o_pharm_table_header">
+                <h5><i class="fa fa-list-alt"/> &#160;Recent Orders</h5>
+                <button class="o_pharm_btn o_pharm_btn_outline" t-on-click="onSalesMonth">
+                    View All &#160;<i class="fa fa-arrow-right"/>
+                </button>
+            </div>
+            <table class="o_pharm_table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Branch</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-if="!state.recentOrders or !state.recentOrders.length">
+                        <tr>
+                            <td colspan="6" class="o_pharm_empty">
+                                <i class="fa fa-inbox fa-2x"/><br/>No orders yet
+                            </td>
+                        </tr>
+                    </t>
+                    <t t-foreach="state.recentOrders" t-as="order" t-key="order.id">
+                        <tr>
+                            <td><span class="o_order_id" t-esc="order.name"/></td>
+                            <td t-esc="order.partner"/>
+                            <td t-esc="order.branch"/>
+                            <td t-esc="order.date"/>
+                            <td><strong t-esc="formatAmount(order.amount)"/></td>
+                            <td>
+                                <span t-attf-class="o_pill #{order.state_key === 'sale' or order.state_key === 'done' ? 'o_pill_done' : 'o_pill_pending'}"
+                                      t-esc="order.state"/>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </div>
+
+    </t>
+</div>
+</t>
+</templates>

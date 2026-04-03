@@ -3,7 +3,8 @@
     "allow": [
       "Bash(xargs grep -l \"ir.cron\")",
       "Bash(cmd:*)",
-      "Bash(find \"C:/custom_addons/credit_management\" -name \"*.xml\" | xargs grep -l \"res.config\\\\|settings\" 2>/dev/null)"
+      "Bash(find \"C:/custom_addons/credit_management\" -name \"*.xml\" | xargs grep -l \"res.config\\\\|settings\" 2>/dev/null)",
+      "Bash(find /c/custom_addons/pharmacy_management -type f ! -name *.pyc)"
     ]
   }
 }

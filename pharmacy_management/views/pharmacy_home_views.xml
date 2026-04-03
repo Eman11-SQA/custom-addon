@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- ============================================================
+             PHARMACY INFO FORM VIEW
+        ============================================================ -->
+        <record id="view_pharmacy_config_form" model="ir.ui.view">
+            <field name="name">pharmacy.config.form</field>
+            <field name="model">pharmacy.config</field>
+            <field name="arch" type="xml">
+                <form string="Pharmacy Information" create="false" delete="false">
+                    <sheet>
+
+                        <!-- ── LOGO + NAME ── -->
+                        <field name="logo" widget="image" class="oe_avatar"
+                               options="{'preview_image': 'logo'}"/>
+                        <div class="oe_title">
+                            <label class="o_form_label" for="pharmacy_name" string="Pharmacy Name"/>
+                            <h1>
+                                <field name="pharmacy_name" placeholder="Enter Pharmacy Name..."/>
+                            </h1>
+                            <div>
+                                <i class="fa fa-id-card-o" style="color:#2471a3;"/>
+                                &#160;
+                                <field name="license_number" placeholder="License Number"
+                                       style="display:inline-block;"/>
+                            </div>
+                        </div>
+
+                        <separator string="Contact Information"/>
+
+                        <group>
+                            <group>
+                                <field name="phone" placeholder="+92 XXX XXXXXXX"/>
+                                <field name="email" placeholder="info@pharmacy.com"/>
+                                <field name="website" placeholder="www.pharmacy.com"/>
+                            </group>
+                            <group>
+                                <field name="address" placeholder="Full address..." widget="text"/>
+                                <field name="company_id" readonly="1"/>
+                            </group>
+                        </group>
+
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             KANBAN VIEW
+        ============================================================ -->
+        <record id="view_pharmacy_config_kanban" model="ir.ui.view">
+            <field name="name">pharmacy.config.kanban</field>
+            <field name="model">pharmacy.config</field>
+            <field name="arch" type="xml">
+                <kanban class="o_pharm_kanban" quick_create="false"
+                        default_group_by="" sample="0">
+                    <field name="id"/>
+                    <field name="pharmacy_name"/>
+                    <field name="logo"/>
+                    <field name="license_number"/>
+                    <field name="phone"/>
+                    <field name="email"/>
+                    <field name="website"/>
+                    <field name="company_id"/>
+                    <templates>
+                        <t t-name="card">
+                            <div class="o_phc_card">
+                                <!-- top accent bar -->
+                                <div class="o_phc_top_bar"/>
+
+                                <!-- header: logo + name -->
+                                <div class="o_phc_header">
+                                    <div class="o_phc_logo_wrap">
+                                        <t t-if="record.logo.raw_value">
+                                            <img t-att-src="'data:image/png;base64,' + record.logo.raw_value"
+                                                 class="o_phc_logo_img" alt="logo"/>
+                                        </t>
+                                        <t t-else="">
+                                            <div class="o_phc_logo_placeholder">
+                                                <i class="fa fa-hospital-o" title="Pharmacy"/>
+                                            </div>
+                                        </t>
+                                    </div>
+                                    <div class="o_phc_title_wrap">
+                                        <div class="o_phc_name" t-esc="record.pharmacy_name.value"/>
+                                        <t t-if="record.license_number.raw_value">
+                                            <div class="o_phc_license">
+                                                <i class="fa fa-id-card-o" title="License"/> <t t-esc="record.license_number.value"/>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+
+                                <!-- divider -->
+                                <div class="o_phc_divider"/>
+
+                                <!-- contact rows -->
+                                <div class="o_phc_contacts">
+                                    <t t-if="record.phone.raw_value">
+                                        <div class="o_phc_contact_row">
+                                            <span class="o_phc_icon o_phc_icon_green"><i class="fa fa-phone" title="Phone"/></span>
+                                            <span t-esc="record.phone.value"/>
+                                        </div>
+                                    </t>
+                                    <t t-if="record.email.raw_value">
+                                        <div class="o_phc_contact_row">
+                                            <span class="o_phc_icon o_phc_icon_blue"><i class="fa fa-envelope-o" title="Email"/></span>
+                                            <span t-esc="record.email.value"/>
+                                        </div>
+                                    </t>
+                                    <t t-if="record.website.raw_value">
+                                        <div class="o_phc_contact_row">
+                                            <span class="o_phc_icon o_phc_icon_purple"><i class="fa fa-globe" title="Website"/></span>
+                                            <span t-esc="record.website.value"/>
+                                        </div>
+                                    </t>
+                                </div>
+
+                                <!-- footer: company badge -->
+                                <div class="o_phc_footer">
+                                    <span class="o_phc_company_badge">
+                                        <i class="fa fa-building-o" title="Company"/> <t t-esc="record.company_id.value"/>
+                                    </span>
+                                    <span class="o_phc_edit_btn">
+                                        <i class="fa fa-pencil" title="Edit"/> Edit
+                                    </span>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             LIST VIEW
+        ============================================================ -->
+        <record id="view_pharmacy_config_list" model="ir.ui.view">
+            <field name="name">pharmacy.config.list</field>
+            <field name="model">pharmacy.config</field>
+            <field name="arch" type="xml">
+                <list string="Pharmacies">
+                    <field name="logo" widget="image" options="{'size': [38, 38]}"/>
+                    <field name="pharmacy_name" string="Pharmacy Name"/>
+                    <field name="license_number" string="License No."/>
+                    <field name="phone"/>
+                    <field name="email"/>
+                    <field name="website"/>
+                    <field name="company_id"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             ACTION — open list of all pharmacies
+        ============================================================ -->
+        <record id="action_pharmacy_home" model="ir.actions.act_window">
+            <field name="name">Pharmacies</field>
+            <field name="res_model">pharmacy.config</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="view_ids" eval="[(5,0,0),
+                (0,0,{'view_mode':'kanban','view_id':ref('view_pharmacy_config_kanban')}),
+                (0,0,{'view_mode':'list','view_id':ref('view_pharmacy_config_list')}),
+                (0,0,{'view_mode':'form','view_id':ref('view_pharmacy_config_form')})]"/>
+        </record>
+    </data>
+</odoo>

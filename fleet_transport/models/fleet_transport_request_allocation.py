@@ -155,6 +155,26 @@ class FleetTransportRequestAllocation(models.Model):
              'or cargo weight exceeds vehicle capacity',
     )
 
+    # ── Onchange Helpers ──────────────────────────────────────────
+    @api.onchange('vehicle_id')
+    def _onchange_vehicle_id_set_driver(self):
+        """
+        When a vehicle is selected, auto-fill the driver from the vehicle's
+        current driver (fleet.vehicle.driver_id). User can still override.
+        """
+        for record in self:
+            if record.vehicle_id and record.vehicle_id.driver_id:
+                record.driver_id = record.vehicle_id.driver_id
+
+    # ── ORM: ensure driver is updated when vehicle changes ─────────
+    def write(self, vals):
+        """When vehicle_id is updated, set driver_id from the new vehicle if not explicitly given."""
+        if 'vehicle_id' in vals and 'driver_id' not in vals:
+            vehicle = self.env['fleet.vehicle'].browse(vals['vehicle_id'])
+            if vehicle and vehicle.driver_id:
+                vals = dict(vals, driver_id=vehicle.driver_id.id)
+        return super().write(vals)
+
     # ── Constraints ──────────────────────────────────────────────
     @api.constrains('allocation_type', 'request_id')
     def _check_allocation_type_vs_service_type(self):
@@ -195,6 +215,32 @@ class FleetTransportRequestAllocation(models.Model):
                     'Vehicle %s is not cargo capable. '
                     'Please select a cargo capable vehicle.',
                     record.vehicle_id.name,
+                ))
+
+    @api.constrains('request_id', 'allocation_type', 'passenger_count')
+    def _check_passenger_allocations_not_exceeding_request(self):
+        """
+        Total passengers in passenger allocations must not exceed the request's
+        passenger count. E.g. if request needs 1 passenger, do not allow a second
+        allocation when one vehicle already covers that need.
+        """
+        for record in self:
+            if record.allocation_type != 'passenger':
+                continue
+            request = record.request_id
+            same_request_passenger = self.search([
+                ('request_id', '=', request.id),
+                ('allocation_type', '=', 'passenger'),
+            ])
+            total_allocated = sum(same_request_passenger.mapped('passenger_count'))
+            if total_allocated > request.passenger_count:
+                raise ValidationError(_(
+                    'Total passengers in allocations (%s) cannot exceed the request '
+                    'passenger count (%s) for request %s. One vehicle is enough for %s passenger(s).',
+                    total_allocated,
+                    request.passenger_count,
+                    request.name,
+                    request.passenger_count,
                 ))
 
     @api.constrains('allocated_by', 'request_id', 'version')
@@ -273,6 +319,12 @@ class FleetTransportRequestAllocation(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            # When vehicle is set but driver is not, set driver from vehicle
+            if vals.get('vehicle_id') and not vals.get('driver_id'):
+                vehicle = self.env['fleet.vehicle'].browse(vals['vehicle_id'])
+                if vehicle.driver_id:
+                    vals['driver_id'] = vehicle.driver_id.id
+
             request_id = vals.get('request_id')
             allocation_type = vals.get('allocation_type', 'passenger')
 
@@ -290,6 +342,19 @@ class FleetTransportRequestAllocation(models.Model):
                     last.write({'state': 'superseded'})
 
         return super().create(vals_list)
+
+    # ── Actions ───────────────────────────────────────────────────
+    def action_open_form(self):
+        """Open allocation in main window (full form with chatter), not in a dialog."""
+        self.ensure_one()
+        return {
+            'name': self.display_name,
+            'type': 'ir.actions.act_window',
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
     # ── Helper Methods ───────────────────────────────────────────
     @api.model

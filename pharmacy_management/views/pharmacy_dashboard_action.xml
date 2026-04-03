@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_pharmacy_dashboard" model="ir.actions.client">
+            <field name="name">Pharmacy Dashboard</field>
+            <field name="tag">pharmacy_management.pharmacy_dashboard</field>
+        </record>
+    </data>
+</odoo>

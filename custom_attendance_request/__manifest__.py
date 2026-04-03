@@ -28,5 +28,5 @@
     'application': True,  
     'auto_install': False,
     'license': 'OPL-1',
-    'post_init_hook': 'migrate_datetime_to_float',
+   
 }

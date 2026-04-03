@@ -1,0 +1,291 @@
+/* ════════════════════════════════════════════════════════
+   PHARMACY PRODUCT LIST PAGE
+════════════════════════════════════════════════════════ */
+
+.o_ppl_page {
+    padding: 24px;
+    background: #f5f7fa;
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* ── HEADER ── */
+.o_ppl_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+.o_ppl_title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1a2e1a;
+}
+.o_ppl_subtitle {
+    font-size: 13px;
+    color: #999;
+    margin-top: 2px;
+}
+
+/* ── SEARCH ── */
+.o_ppl_search_wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.o_ppl_search_icon {
+    position: absolute;
+    left: 12px;
+    color: #aaa;
+    font-size: 13px;
+    pointer-events: none;
+}
+.o_ppl_search_input {
+    border: 1.5px solid #e0e7ef;
+    border-radius: 8px;
+    padding: 8px 12px 8px 34px;
+    font-size: 13px;
+    outline: none;
+    background: white;
+    width: 240px;
+    transition: border-color 0.15s;
+}
+.o_ppl_search_input:focus { border-color: #27ae60; }
+.o_ppl_clear {
+    position: absolute;
+    right: 10px;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+/* ── SUMMARY CARDS ── */
+.o_ppl_summary_row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+.o_ppl_sum_card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1.5px solid #e8edf2;
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.o_ppl_sum_card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.o_sum_card_warn   { border-color: #e8edf2; }
+.o_sum_card_danger { border-color: #e8edf2; }
+
+.o_ppl_sum_icon {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+.o_sum_blue   { background: #dbeafe; color: #1d4ed8; }
+.o_sum_yellow { background: #fef3c7; color: #d97706; }
+.o_sum_red    { background: #fee2e2; color: #dc2626; }
+
+.o_ppl_sum_label {
+    font-size: 11px;
+    color: #888;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.o_ppl_sum_val {
+    font-size: 28px;
+    font-weight: 900;
+    color: #1a2e1a;
+    line-height: 1.2;
+}
+
+/* ── CATEGORY CARDS ── */
+.o_ppl_cat_grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+}
+.o_ppl_cat_card {
+    background: white;
+    border: 1.5px solid #e8edf2;
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.o_ppl_cat_card:hover {
+    border-color: #27ae60;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(39,174,96,0.12);
+}
+/* Selected category */
+.o_cat_selected {
+    border-color: #27ae60 !important;
+    background: #f0faf4 !important;
+}
+/* First/highlighted card (dark green like Pharmly) */
+.o_cat_first {
+    background: linear-gradient(135deg, #1a3a1a 0%, #2d5a2d 100%) !important;
+    border-color: transparent !important;
+    color: white;
+}
+.o_cat_first .o_ppl_cat_name  { color: white; }
+.o_cat_first .o_ppl_cat_count { color: white; }
+
+.o_ppl_cat_top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.o_ppl_cat_name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1a2e1a;
+}
+.o_ppl_cat_count {
+    font-size: 34px;
+    font-weight: 900;
+    color: #1a2e1a;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+.o_ppl_cat_since { display: flex; align-items: center; }
+
+/* ── TOOLBAR ── */
+.o_ppl_toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    background: white;
+    padding: 12px 18px;
+    border-radius: 10px;
+    border: 1.5px solid #e8edf2;
+}
+.o_ppl_toolbar_right { display: flex; gap: 10px; align-items: center; }
+.o_toolbar_search .o_ppl_search_input { width: 180px; }
+
+/* Buttons */
+.o_ppl_btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.15s;
+}
+.o_ppl_btn:hover { opacity: 0.85; }
+.o_ppl_btn_green   { background: #27ae60; color: white; }
+.o_ppl_btn_outline {
+    background: white;
+    color: #444;
+    border: 1.5px solid #e0e7ef;
+}
+
+/* ── PRODUCT TABLE ── */
+.o_ppl_table_wrap {
+    background: white;
+    border-radius: 12px;
+    border: 1.5px solid #e8edf2;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.o_ppl_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.o_ppl_table thead tr { background: #f8fafb; }
+.o_ppl_table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 800;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1.5px solid #e8edf2;
+}
+.o_ppl_table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #f5f7fa;
+    color: #333;
+    vertical-align: middle;
+}
+.o_ppl_table tbody tr:hover { background: #fafcff; }
+.o_ppl_table tbody tr:last-child td { border-bottom: none; }
+
+.o_ppl_ref {
+    font-weight: 700;
+    color: #1d4ed8;
+    font-size: 12px;
+}
+.o_ppl_prod_name   { font-weight: 600; color: #1a2e1a; }
+.o_ppl_prod_generic { font-size: 11px; color: #999; margin-top: 2px; font-style: italic; }
+.o_ppl_rx {
+    display: inline-block;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-top: 3px;
+}
+.o_ppl_cat_badge {
+    background: #f0f4ff;
+    color: #3730a3;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+/* Status badges */
+.o_ppl_status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.o_status_green  { background: #dcfce7; color: #16a34a; }
+.o_status_yellow { background: #fef9c3; color: #ca8a04; }
+.o_status_red    { background: #fee2e2; color: #dc2626; }
+
+/* Action buttons */
+.o_ppl_action_btn {
+    background: none;
+    border: 1.5px solid #e0e7ef;
+    border-radius: 6px;
+    width: 30px; height: 30px;
+    cursor: pointer;
+    color: #666;
+    transition: border-color 0.15s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.o_ppl_action_btn:hover { border-color: #27ae60; color: #27ae60; }
+
+.o_ppl_empty {
+    text-align: center;
+    padding: 40px;
+    color: #bbb;
+    line-height: 2.5;
+}

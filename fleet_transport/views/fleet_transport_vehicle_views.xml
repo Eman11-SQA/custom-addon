@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Extend Vehicle Model form to show cargo specs -->
+    <record id="fleet_vehicle_model_view_form_transport_cargo" model="ir.ui.view">
+        <field name="name">fleet.vehicle.model.form.transport.cargo</field>
+        <field name="model">fleet.vehicle.model</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_model_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="after">
+                <group string="Cargo Specs">
+                    <field name="is_cargo_capable"/>
+                    <field name="cargo_capacity_weight"/>
+                    <field name="cargo_capacity_volume"/>
+                    <field name="has_refrigeration"/>
+                    <field name="has_hazmat_clearance"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Vehicle form to show cargo specs -->
+    <record id="fleet_vehicle_view_form_transport_cargo" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.transport.cargo</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="after">
+                <group string="Cargo Specs">
+                    <field name="is_cargo_capable"/>
+                    <field name="cargo_capacity_weight"/>
+                    <field name="cargo_capacity_volume"/>
+                    <field name="has_refrigeration"/>
+                    <field name="has_hazmat_clearance"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
+

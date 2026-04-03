@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pharmacy_bill_wizard,access.pharmacy.bill.wizard,pharmacy_management.model_pharmacy_bill_wizard,base.group_user,1,1,1,1
+access_pharmacy_bill_wizard_line,access.pharmacy.bill.wizard.line,pharmacy_management.model_pharmacy_bill_wizard_line,base.group_user,1,1,1,1
+access_stock_warehouse_pharmacy,access.stock.warehouse.pharmacy,stock.model_stock_warehouse,base.group_user,1,1,1,1
+access_product_template_pharmacy,access.product.template.pharmacy,product.model_product_template,base.group_user,1,1,1,1
+access_sale_order_pharmacy,access.sale.order.pharmacy,sale.model_sale_order,base.group_user,1,1,1,1
+access_account_move_pharmacy,access.account.move.pharmacy,account.model_account_move,base.group_user,1,1,1,1
+access_account_move_line_pharmacy,access.account.move.line.pharmacy,account.model_account_move_line,base.group_user,1,1,1,1
+access_pharmacy_location,access.pharmacy.location,pharmacy_management.model_pharmacy_location,base.group_user,1,1,1,1
+access_pharmacy_config,access.pharmacy.config,pharmacy_management.model_pharmacy_config,base.group_user,1,1,1,1
+access_pharmacy_dashboard,access.pharmacy.dashboard,pharmacy_management.model_pharmacy_dashboard,base.group_user,1,1,1,1
+access_pharmacy_product_list,access.pharmacy.product.list,pharmacy_management.model_pharmacy_product_list,base.group_user,1,1,1,1
+access_stock_quant_pharmacy,access.stock.quant.pharmacy,stock.model_stock_quant,base.group_user,1,0,0,0
+access_stock_move_line_pharmacy,access.stock.move.line.pharmacy,stock.model_stock_move_line,base.group_user,1,0,0,0

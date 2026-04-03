@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_pharmacy_invoice" model="ir.actions.report">
+        <field name="name">Pharmacy Bill</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pharmacy_management.pharmacy_invoice_report_document</field>
+        <field name="report_file">pharmacy_management.pharmacy_invoice_report_document</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="domain">[('move_type', 'in', ['out_invoice', 'out_refund'])]</field>
+    </record>
+
+    <template id="pharmacy_invoice_report_document">
+        <t t-call="web.html_container">
+        <t t-foreach="docs" t-as="o">
+        <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                    font-size: 13px; color: #1a1a1a;
+                    max-width: 780px; margin: 0 auto;
+                    padding: 36px 48px;">
+            
+            <!-- Fetch Pharmacy Config -->
+            <t t-set="pharmacy" t-value="o.env['pharmacy.config'].search([], limit=1)"/>
+
+            <!-- ══════════════════════════════════════════════════
+                 TOP STRIPE
+            ══════════════════════════════════════════════════ -->
+            <div style="background: #1a3a5c; height: 6px;
+                        border-radius: 4px 4px 0 0; margin-bottom: 28px;"/>
+
+            <!-- ══════════════════════════════════════════════════
+                 COMPANY + BILL HEADER  (two-column)
+            ══════════════════════════════════════════════════ -->
+            <table style="width:100%; border-collapse:collapse; margin-bottom:28px;">
+                <tr>
+                    <!-- Left: Company block -->
+                    <td style="width:55%; vertical-align:top; padding-right:20px;">
+                        <!-- Pharmacy logo -->
+                        <t t-if="pharmacy.logo">
+                            <img t-att-src="image_data_uri(pharmacy.logo)"
+                                 style="max-height:60px; max-width:180px;
+                                        display:block; margin-bottom:10px;"/>
+                        </t>
+                        <t t-else="">
+                            <t t-if="o.company_id.logo">
+                                <img t-att-src="image_data_uri(o.company_id.logo)"
+                                     style="max-height:60px; max-width:180px;
+                                            display:block; margin-bottom:10px;"/>
+                            </t>
+                        </t>
+                        <div style="font-size:22px; font-weight:900; color:#1a3a5c;
+                                    letter-spacing:1.5px; text-transform:uppercase;
+                                    line-height:1.1; margin-bottom:6px;">
+                            <span t-if="pharmacy" t-esc="pharmacy.pharmacy_name"/>
+                            <span t-else="" t-esc="o.company_id.name"/>
+                        </div>
+                        <div style="font-size:11px; color:#555; line-height:1.6;">
+                            <t t-if="pharmacy and pharmacy.address">
+                                <t t-esc="pharmacy.address"/>
+                            </t>
+                            <t t-else="">
+                                <t t-if="o.company_id.street">
+                                    <t t-esc="o.company_id.street"/><br/>
+                                </t>
+                                <t t-if="o.company_id.city">
+                                    <t t-esc="o.company_id.city"/>
+                                    <t t-if="o.company_id.country_id">
+                                        , <t t-esc="o.company_id.country_id.name"/>
+                                    </t>
+                                </t>
+                            </t>
+                        </div>
+                        <div style="font-size:11px; color:#555; margin-top:3px;">
+                            <t t-if="pharmacy">
+                                <t t-if="pharmacy.phone">
+                                    Tel: <t t-esc="pharmacy.phone"/>
+                                </t>
+                                <t t-if="pharmacy.email">
+                                    <span style="margin-left: 10px;"/>
+                                    <t t-esc="pharmacy.email"/>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <t t-if="o.company_id.phone">
+                                    Tel: <t t-esc="o.company_id.phone"/>
+                                </t>
+                                <t t-if="o.company_id.email">
+                                    <span style="margin-left: 10px;"/>
+                                    <t t-esc="o.company_id.email"/>
+                                </t>
+                            </t>
+                        </div>
+                        <div style="font-size:11px; color:#2471a3;
+                                    font-weight:600; margin-top:4px;">
+                            Date: <span t-field="o.invoice_date" t-options='{"widget":"date"}'/>
+                        </div>
+                    </td>
+
+                    <!-- Right: PHARMACY BILL badge + invoice meta -->
+                    <td style="width:45%; vertical-align:top; text-align:right;">
+                        <div style="display:inline-block; background:#1a3a5c;
+                                    color:white; padding:6px 22px; border-radius:4px;
+                                    font-size:13px; font-weight:800;
+                                    letter-spacing:3px; text-transform:uppercase;
+                                    margin-bottom:14px;">
+                            PHARMACY BILL
+                        </div>
+                        <table style="width:100%; border-collapse:collapse;
+                                      font-size:12px;">
+                            <tr>
+                                <td style="padding:5px 10px; color:#777;
+                                           text-align:right; white-space:nowrap;">
+                                    Bill No.
+                                </td>
+                                <td style="padding:5px 10px; font-weight:800;
+                                           color:#1a3a5c; text-align:right;
+                                           border-bottom:1px solid #e8edf3;">
+                                    <t t-esc="o.name"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding:5px 10px; color:#777; text-align:right;">
+                                    Date
+                                </td>
+                                <td style="padding:5px 10px; font-weight:600;
+                                           text-align:right; border-bottom:1px solid #e8edf3;">
+                                    <span t-field="o.invoice_date"
+                                          t-options='{"widget":"date"}'/>
+                                </td>
+                            </tr>
+                            <t t-if="o.invoice_date_due">
+                                <tr>
+                                    <td style="padding:5px 10px; color:#777; text-align:right;">
+                                        Due Date
+                                    </td>
+                                    <td style="padding:5px 10px; font-weight:600;
+                                               text-align:right; border-bottom:1px solid #e8edf3;">
+                                        <span t-field="o.invoice_date_due"
+                                              t-options='{"widget":"date"}'/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr>
+                                <td style="padding:5px 10px; color:#777; text-align:right;">
+                                    Status
+                                </td>
+                                <td style="padding:5px 10px; text-align:right;">
+                                    <span t-if="o.payment_state == 'paid'"
+                                          style="background:#27ae60; color:white;
+                                                 padding:3px 12px; border-radius:20px;
+                                                 font-size:10px; font-weight:800;
+                                                 text-transform:uppercase;">PAID</span>
+                                    <span t-elif="o.payment_state == 'partial'"
+                                          style="background:#e67e22; color:white;
+                                                 padding:3px 12px; border-radius:20px;
+                                                 font-size:10px; font-weight:800;
+                                                 text-transform:uppercase;">PARTIAL</span>
+                                    <span t-else=""
+                                          style="background:#c0392b; color:white;
+                                                 padding:3px 12px; border-radius:20px;
+                                                 font-size:10px; font-weight:800;
+                                                 text-transform:uppercase;">UNPAID</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- ══════════════════════════════════════════════════
+                 PATIENT / CUSTOMER BLOCK
+            ══════════════════════════════════════════════════ -->
+            <div style="background:#f4f7fb; border-left:4px solid #1a3a5c;
+                        border-radius:0 6px 6px 0; padding:12px 18px;
+                        margin-bottom:22px;">
+                <div style="font-size:9px; font-weight:800; color:#2471a3;
+                            text-transform:uppercase; letter-spacing:1.5px;
+                            margin-bottom:5px;">
+                    Patient / Customer
+                </div>
+                <div style="font-size:15px; font-weight:800; color:#1a1a1a;">
+                    <t t-esc="o.partner_id.name"/>
+                </div>
+                <t t-if="o.partner_id.phone or o.partner_id.street">
+                    <div style="font-size:11px; color:#555; margin-top:3px; line-height:1.6;">
+                        <t t-if="o.partner_id.phone">
+                            Tel: <t t-esc="o.partner_id.phone"/><span style="margin-left: 10px;"/>
+                        </t>
+                        <t t-if="o.partner_id.street">
+                            <t t-esc="o.partner_id.street"/>
+                        </t>
+                    </div>
+                </t>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════
+                 MEDICINE TABLE
+            ══════════════════════════════════════════════════ -->
+            <table style="width:100%; border-collapse:collapse;
+                          font-size:12px; margin-bottom:0;">
+                <thead>
+                    <tr style="background:#1a3a5c; color:white;">
+                        <th style="padding:11px 10px; text-align:center;
+                                   width:5%; font-weight:700; border-radius:4px 0 0 0;">
+                            #
+                        </th>
+                        <th style="padding:11px 14px; text-align:left;
+                                   width:46%; font-weight:700;">
+                            Medicine Name
+                        </th>
+                        <th style="padding:11px 10px; text-align:center;
+                                   width:13%; font-weight:700;">
+                            Qty
+                        </th>
+                        <th style="padding:11px 14px; text-align:right;
+                                   width:18%; font-weight:700;">
+                            Unit Price
+                        </th>
+                        <th style="padding:11px 14px; text-align:right;
+                                   width:18%; font-weight:700; border-radius:0 4px 0 0;">
+                            Amount
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-set="row" t-value="0"/>
+                    <t t-foreach="o.invoice_line_ids" t-as="line">
+                        <t t-if="line.display_type == 'product' and line.product_id">
+                            <t t-set="row" t-value="row + 1"/>
+                            <tr t-attf-style="background:#{ '#f9fbfd' if row % 2 == 0 else 'white' };
+                                              border-bottom:1px solid #e4eaf3;">
+                                <td style="padding:10px 10px; text-align:center;
+                                           color:#999; font-size:11px; font-weight:600;">
+                                    <t t-esc="row"/>
+                                </td>
+                                <td style="padding:10px 14px;">
+                                    <div style="font-weight:700; color:#1a1a1a; font-size:13px;">
+                                        <t t-esc="line.product_id.name"/>
+                                        <t t-if="line.product_id.prescription_required">
+                                            <span style="background:#c0392b; color:white;
+                                                         font-size:8px; font-weight:800;
+                                                         padding:1px 5px; border-radius:3px;
+                                                         margin-left:5px;
+                                                         vertical-align:middle;">Rx</span>
+                                        </t>
+                                    </div>
+                                    <t t-if="line.product_id.generic_name">
+                                        <div style="font-size:10px; color:#888;
+                                                    font-style:italic; margin-top:1px;">
+                                            <t t-esc="line.product_id.generic_name"/>
+                                        </div>
+                                    </t>
+                                </td>
+                                <td style="padding:10px 10px; text-align:center;
+                                           font-weight:700; color:#1a1a1a;">
+                                    <span t-field="line.quantity"/>
+                                    <span style="font-size:10px; color:#aaa; margin-left:2px;">
+                                        <t t-esc="line.product_uom_id.name"/>
+                                    </span>
+                                </td>
+                                <td style="padding:10px 14px; text-align:right; color:#444;">
+                                    <t t-esc="o.currency_id.symbol"/><t t-esc="'%.2f' % line.price_unit"/>
+                                </td>
+                                <td style="padding:10px 14px; text-align:right;
+                                           font-weight:800; color:#1a3a5c;">
+                                    <t t-esc="o.currency_id.symbol"/><t t-esc="'%.2f' % line.price_subtotal"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </t>
+                </tbody>
+            </table>
+
+            <!-- ══════════════════════════════════════════════════
+                 TOTALS
+            ══════════════════════════════════════════════════ -->
+            <div style="display:flex; justify-content:flex-end; margin-top:0; margin-bottom:28px;">
+                <table style="width:280px; border-collapse:collapse; font-size:12px;
+                              border:1px solid #e4eaf3; border-top:none;">
+                    <tr style="background:#f4f7fb;">
+                        <td style="padding:9px 16px; color:#555; font-weight:600;">
+                            Subtotal
+                        </td>
+                        <td style="padding:9px 16px; text-align:right; font-weight:700;">
+                            <t t-esc="o.currency_id.symbol"/><t t-esc="'%.2f' % o.amount_untaxed"/>
+                        </td>
+                    </tr>
+                    <t t-if="o.amount_tax">
+                        <tr style="background:white; border-top:1px solid #e4eaf3;">
+                            <td style="padding:9px 16px; color:#555; font-weight:600;">
+                                Tax
+                            </td>
+                            <td style="padding:9px 16px; text-align:right; font-weight:700;">
+                                <t t-esc="o.currency_id.symbol"/><t t-esc="'%.2f' % o.amount_tax"/>
+                            </td>
+                        </tr>
+                    </t>
+                    <tr style="background:#1a3a5c; color:white;">
+                        <td style="padding:12px 16px; font-weight:900;
+                                   font-size:14px; letter-spacing:0.5px;">
+                            TOTAL
+                        </td>
+                        <td style="padding:12px 16px; text-align:right;
+                                   font-weight:900; font-size:14px;">
+                            <t t-esc="o.currency_id.symbol"/><t t-esc="'%.2f' % o.amount_total"/>
+                        </td>
+                    </tr>
+                    <t t-if="o.payment_state == 'partial'">
+                        <tr style="background:#fdf3e3; border-top:1px solid #f0c080;">
+                            <td style="padding:9px 16px; color:#a04000; font-weight:700;">
+                                Amount Due
+                            </td>
+                            <td style="padding:9px 16px; text-align:right;
+                                       font-weight:800; color:#a04000;">
+                                <t t-esc="o.currency_id.symbol"/><t t-esc="'%.2f' % o.amount_residual"/>
+                            </td>
+                        </tr>
+                    </t>
+                </table>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════
+                 SIGNATURES
+            ══════════════════════════════════════════════════ -->
+            <table style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:24px;">
+                <tr>
+                    <td style="width:35%; text-align:center; padding:0 10px;">
+                        <div style="border-top:1.5px solid #aaa; padding-top:7px;
+                                    font-size:10px; color:#666; font-weight:600;
+                                    text-transform:uppercase; letter-spacing:0.5px;">
+                            Pharmacist Signature
+                        </div>
+                    </td>
+                    <td style="width:30%;"/>
+                    <td style="width:35%; text-align:center; padding:0 10px;">
+                        <div style="border-top:1.5px solid #aaa; padding-top:7px;
+                                    font-size:10px; color:#666; font-weight:600;
+                                    text-transform:uppercase; letter-spacing:0.5px;">
+                            Customer Signature
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- ══════════════════════════════════════════════════
+                 FOOTER STRIPE
+            ══════════════════════════════════════════════════ -->
+            <div style="border-top:1px solid #dce6f0; padding-top:12px;
+                        text-align:center; font-size:10px; color:#aaa; line-height:1.7;">
+                Thank you for your visit.  |  
+                Prescription medicines dispensed with valid prescription only.
+                <t t-if="pharmacy and pharmacy.website">
+                      |  <t t-esc="pharmacy.website"/>
+                </t>
+                <t t-elif="o.company_id.website">
+                      |  <t t-esc="o.company_id.website"/>
+                </t>
+            </div>
+            <div style="background:#1a3a5c; height:4px;
+                        border-radius:0 0 4px 4px; margin-top:12px;"/>
+
+        </div>
+        </t>
+        </t>
+    </template>
+
+</odoo>

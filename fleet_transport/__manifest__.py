@@ -15,6 +15,8 @@
         'data/fleet_transport_recurrence_day_data.xml',
         'views/fleet_transport_request_views.xml',
         'views/fleet_transport_trip_views.xml',
+        'views/fleet_transport_allocation_views.xml',
+        'views/fleet_transport_vehicle_views.xml',
         'views/fleet_transport_agreement_views.xml',
         'views/fleet_transport_driver_views.xml',
         'views/fleet_vehicle_ownership_views.xml',
